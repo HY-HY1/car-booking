@@ -37,7 +37,8 @@ export type RoutingConfig = {
 
 export function routingConfig(): RoutingConfig {
   return {
-    mode: process.env.NEXT_PUBLIC_ROUTING_MODE === "subdomain" ? "subdomain" : "path",
+    // Spaces and capitals don't matter: " Subdomain" is subdomain.
+    mode: (process.env.NEXT_PUBLIC_ROUTING_MODE ?? "").trim().toLowerCase() === "subdomain" ? "subdomain" : "path",
     // Just the host (and port): "https://domain.com/" pasted as a URL still works.
     rootDomain: (process.env.NEXT_PUBLIC_ROOT_DOMAIN || "localhost:3000")
       .trim()

@@ -16,8 +16,22 @@ try {
 
 // The browser only sees NEXT_PUBLIC_ROUTING_MODE, so the two must agree or
 // server and client would build different URLs (packages/core/src/urls.ts).
-if ((process.env.ROUTING_MODE || "path") !== (process.env.NEXT_PUBLIC_ROUTING_MODE || "path")) {
-  throw new Error("ROUTING_MODE and NEXT_PUBLIC_ROUTING_MODE must have the same value.");
+// Read as packages/core/src/urls.ts reads them: spaces and capitals don't
+// matter, blank is "path", anything else is a mistake. The error shows what
+// was found, so a value saved for the wrong Vercel environment is easy to spot.
+const modeOf = (name: string) => {
+  const raw = process.env[name];
+  const value = (raw ?? "").trim().toLowerCase() || "path";
+  if (value !== "path" && value !== "subdomain") {
+    throw new Error(`${name} is ${JSON.stringify(raw)}: use "path" or "subdomain".`);
+  }
+  return value;
+};
+const routingMode = modeOf("ROUTING_MODE");
+if (routingMode !== modeOf("NEXT_PUBLIC_ROUTING_MODE")) {
+  throw new Error(
+    `ROUTING_MODE and NEXT_PUBLIC_ROUTING_MODE must have the same value, but ROUTING_MODE is ${JSON.stringify(process.env.ROUTING_MODE ?? null)} and NEXT_PUBLIC_ROUTING_MODE is ${JSON.stringify(process.env.NEXT_PUBLIC_ROUTING_MODE ?? null)}. Set both for this environment (${process.env.VERCEL_ENV ?? "local"}).`,
+  );
 }
 
 // vercel.json is written for one mode (npm run routing:vercel). Deploying
@@ -29,9 +43,8 @@ if (process.env.VERCEL && existsSync(vercelJson)) {
   const rules: { has?: { value?: unknown }[] }[] = JSON.parse(readFileSync(vercelJson, "utf8")).rewrites ?? [];
   const appHost = rules.some((r) => r.has?.some((h) => typeof h.value === "string" && h.value.startsWith("app.")));
   const written = appHost ? "subdomain" : "path";
-  const mode = process.env.ROUTING_MODE || "path";
-  if (written !== mode) {
-    throw new Error(`vercel.json is written for ${written} mode but ROUTING_MODE is ${mode}: run npm run routing:vercel and commit it.`);
+  if (written !== routingMode) {
+    throw new Error(`vercel.json is written for ${written} mode but ROUTING_MODE is ${routingMode}: run npm run routing:vercel and commit it.`);
   }
 }
 

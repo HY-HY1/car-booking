@@ -91,6 +91,11 @@ describe("subdomain mode", () => {
     expect(marketingUrl()).toBe("https://domain.com");
   });
 
+  it("reads the mode without minding spaces or capitals", () => {
+    mode({ mode: " Subdomain ", root: "domain.com", site: "https://domain.com" });
+    expect(routingConfig().mode).toBe("subdomain");
+  });
+
   it("returns full URLs even without absolute, since every surface is cross-origin", () => {
     mode({ mode: "subdomain", root: "domain.com", site: "https://domain.com" });
     expect(tenantUrl("ascnd", "/quote", { absolute: false })).toBe("https://ascnd.domain.com/quote");

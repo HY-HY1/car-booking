@@ -74,6 +74,12 @@ describe("env checks", () => {
   it("refuses mismatched or incomplete settings", () => {
     expect(() => rewrites({ ROUTING_MODE: "subdomain", NEXT_PUBLIC_ROUTING_MODE: "path" })).toThrow(/same value/);
     expect(() => rewrites({ ROUTING_MODE: "subdomain", NEXT_PUBLIC_ROUTING_MODE: "subdomain" })).toThrow(/ROOT_DOMAIN/);
+    expect(() => rewrites({ ROUTING_MODE: "subdomian", NEXT_PUBLIC_ROUTING_MODE: "subdomian" })).toThrow(/use "path" or "subdomain"/);
+  });
+
+  it("ignores spaces and capitals, and reads blank as path", () => {
+    expect(rewrites({ ROUTING_MODE: " Subdomain ", NEXT_PUBLIC_ROUTING_MODE: "subdomain", NEXT_PUBLIC_ROOT_DOMAIN: "domain.com" })).toEqual(sub);
+    expect(rewrites({ ROUTING_MODE: "", NEXT_PUBLIC_ROUTING_MODE: "PATH" })).toEqual(path);
   });
 });
 

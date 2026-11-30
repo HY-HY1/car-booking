@@ -20,9 +20,23 @@ const BOOKING_API = ["/api/webhooks/stripe", "/api/webhooks/stripe-accounts", "/
 
 /** @param {Record<string, string | undefined>} env */
 export function routingMode(env) {
-  const mode = env.ROUTING_MODE === "subdomain" ? "subdomain" : "path";
-  const browser = env.NEXT_PUBLIC_ROUTING_MODE === "subdomain" ? "subdomain" : "path";
-  if (mode !== browser) throw new Error("ROUTING_MODE and NEXT_PUBLIC_ROUTING_MODE must have the same value.");
+  // Read as the apps' next.config.ts reads them: spaces and capitals don't
+  // matter, blank is "path", anything else is a mistake (a typo must not
+  // quietly write a path-mode vercel.json).
+  const read = (name) => {
+    const value = (env[name] ?? "").trim().toLowerCase() || "path";
+    if (value !== "path" && value !== "subdomain") {
+      throw new Error(`${name} is ${JSON.stringify(env[name])}: use "path" or "subdomain".`);
+    }
+    return value;
+  };
+  const mode = read("ROUTING_MODE");
+  const browser = read("NEXT_PUBLIC_ROUTING_MODE");
+  if (mode !== browser) {
+    throw new Error(
+      `ROUTING_MODE and NEXT_PUBLIC_ROUTING_MODE must have the same value, but they're ${JSON.stringify(env.ROUTING_MODE ?? null)} and ${JSON.stringify(env.NEXT_PUBLIC_ROUTING_MODE ?? null)}.`,
+    );
+  }
   if (mode === "subdomain" && !env.NEXT_PUBLIC_ROOT_DOMAIN) {
     throw new Error("Subdomain routing needs NEXT_PUBLIC_ROOT_DOMAIN (the domain the subdomains hang off).");
   }
