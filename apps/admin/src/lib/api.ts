@@ -79,6 +79,9 @@ export function apiRoute<Params = Record<string, never>>(
     try {
       const key = await holderOfApiKey(raw);
       if (!key) return apiError(401, "invalid_key", "That API key isn't valid, or has been revoked.");
+      if (!key.active) {
+        return apiError(403, "account_inactive", "This business's subscription has ended, so its API keys don't work until it's renewed.");
+      }
 
       const limit = await hitRateLimit(`key:${key.keyId}`);
       const limitHeaders = {

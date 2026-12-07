@@ -8,6 +8,7 @@ import { isCustomHostname } from "../tenants";
 import { bookingSettingsFor, brandingFor, STARTER_SERVICES, startingResources, type NewBusiness } from "./rules";
 import { TEMPORARY_PASSWORD } from "../account/password-change";
 import { PHOTO_BUCKET } from "../photos";
+import { VIDEO_BUCKET } from "../branding/videos";
 import { getStripe } from "../stripe/client";
 
 // Onboarding and managing businesses (tenants) from the platform admin panel.
@@ -472,6 +473,17 @@ async function emptyFolder(db: SupabaseClient, bucket: string, prefix: string, d
   }
 }
 
+// Every file a business has in storage, all kept under <tenant_id>/:
+// customers' car photos, the booking page's images (logos, covers, gallery,
+// service and before-and-after photos) and its videos. Deleting the
+// business's rows doesn't touch storage, so whatever deletes a business
+// calls this too. Returns how many files went.
+export async function removeBusinessFiles(db: SupabaseClient, tenantId: string) {
+  let removed = 0;
+  for (const bucket of [PHOTO_BUCKET, SERVICE_IMAGE_BUCKET, VIDEO_BUCKET]) removed += await emptyFolder(db, bucket, tenantId);
+  return removed;
+}
+
 // Deletes a business and everything under it, for good: an account closed
 // from Settings → Privacy once its 30 days are up, or one set up by mistake.
 // Its subscription is cancelled now (no more charges), its photos are removed
@@ -500,10 +512,7 @@ export async function deleteBusiness(tenantId: string): Promise<DeleteBusinessRe
     }
   }
 
-  // Files live in storage under <tenant_id>/, which deleting rows won't touch:
-  // customers' photos, and the service images and logo on the booking page.
-  let photos = 0;
-  for (const bucket of [PHOTO_BUCKET, SERVICE_IMAGE_BUCKET]) photos += await emptyFolder(db, bucket, tenantId);
+  const photos = await removeBusinessFiles(db, tenantId);
 
   // Bookings go before the tenant: they hold their customer with ON DELETE
   // RESTRICT, which the tenant's cascade could otherwise trip over.

@@ -15,6 +15,7 @@ import { getStripe } from "../stripe/client";
 import { loadBookingPayments } from "../stripe/ledger";
 import { paymentSummary } from "../stripe/payment-rules";
 import { PRODUCT_NAME } from "../brand";
+import { hasAccess } from "../billing/rules";
 import { emailBrandOf } from "../branding/email-brand";
 import {
   cancelled,
@@ -91,6 +92,20 @@ export type EmailKind =
   | "owner_payment_problem"
   | "owner_rescheduled";
 
+// Sent to win more work rather than about a booking someone already has. A
+// business whose subscription has lapsed (TenantContext.paused) sends none
+// of these; reminders, cancellations, payments and its own alerts still go,
+// so nobody misses a job they've booked.
+const GROWTH_KINDS = new Set<EmailKind>([
+  "follow_up",
+  "review_request",
+  "quote_follow_up",
+  "rebook_reminder",
+  "slot_opened",
+  "campaign",
+  "marketing_confirm",
+]);
+
 async function quietly(label: string, fn: () => Promise<unknown>) {
   try {
     await fn();
@@ -123,13 +138,15 @@ type TenantContext = {
   alertEmail: () => Promise<string | null>;
   // Its own verified sending address (email_senders), if it has one.
   senderAddress: string | null;
+  // Its subscription has lapsed (billing/rules.ts hasAccess): see GROWTH_KINDS.
+  paused: boolean;
 };
 
 async function loadTenant(db: Db, tenantId: string): Promise<TenantContext | null> {
   const [tenant, settings, domain, senderAddress] = await Promise.all([
     db
       .from("tenants")
-      .select("id, name, slug, contact_email, contact_phone, branding, notification_settings")
+      .select("id, name, slug, contact_email, contact_phone, branding, notification_settings, subscription_status")
       .eq("id", tenantId)
       .maybeSingle(),
     db.from("booking_settings").select("timezone").eq("tenant_id", tenantId).maybeSingle(),
@@ -157,6 +174,7 @@ async function loadTenant(db: Db, tenantId: string): Promise<TenantContext | nul
     customDomain,
     siteUrl: tenantUrl(t.slug, "/", { absolute: true, customDomain }),
     senderAddress,
+    paused: !hasAccess(t.subscription_status),
     alertEmail: () => {
       if (notifications.alerts.email) return Promise.resolve(notifications.alerts.email);
       ownerEmail ??= ownerLoginEmail(db, tenantId);
@@ -342,6 +360,7 @@ async function bouncedBefore(db: Db, tenantId: string, customerId: string | unde
 
 async function send(db: Db, t: TenantContext, m: Message): Promise<"sent" | "failed" | "duplicate" | "skipped"> {
   const audience = m.kind.startsWith("owner_") ? "owner" : "customer";
+  if (t.paused && (m.marketing || GROWTH_KINDS.has(m.kind))) return "skipped";
   let unsubscribeUrl: string | undefined;
   let oneClickUrl: string | undefined;
   if (m.marketing) {
@@ -1204,7 +1223,8 @@ export async function sendCampaignBatch(campaignId: string) {
     if (error) throw error;
     if (!campaign || campaign.status !== "sending") return;
     const t = await loadTenant(db, campaign.tenant_id);
-    if (!t) return;
+    // A lapsed business's campaign waits where it is, and carries on if it renews.
+    if (!t || t.paused) return;
 
     let query = db
       .from("customers")

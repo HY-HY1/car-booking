@@ -9,7 +9,7 @@ import { pageUrl } from "@/lib/urls";
 // None while the site is hidden from search engines.
 export async function GET() {
   const tenant = await getRequestTenant();
-  if (!tenant || tenant.branding.seo.hidden) return new Response("Not found", { status: 404 });
+  if (!tenant || tenant.branding.seo.hidden || tenant.paused) return new Response("Not found", { status: 404 });
   const config = await loadBookingConfig(tenant.id).catch(() => null);
 
   const paths = [

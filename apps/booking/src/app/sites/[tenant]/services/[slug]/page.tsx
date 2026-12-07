@@ -16,6 +16,7 @@ import { pageMetadata } from "@/lib/seo";
 import { requireRequestTenant } from "@/lib/tenant";
 import { pageUrl } from "@/lib/urls";
 import { cn } from "@/lib/cn";
+import { BookingClosed } from "@/components/booking-closed";
 import { BOOKING_STEPS, SiteFrame, container, shownPhone } from "@/components/site";
 import { serviceImageUrl as imageUrl } from "@/components/service-card";
 import { Availability, AvailabilitySkeleton } from "@/components/home/availability";
@@ -62,6 +63,7 @@ export async function generateMetadata({ params }: PageProps<"/sites/[tenant]/se
 export default async function ServicePage({ params }: PageProps<"/sites/[tenant]/services/[slug]">) {
   const { slug } = await params;
   const { tenant, config, service, others } = await loadService(slug);
+  if (tenant.paused) return <BookingClosed tenant={tenant} />;
   const { settings } = config;
   const reviewSettings = tenant.branding.reviews;
   const reviews = SHOW_REVIEWS && reviewSettings.show

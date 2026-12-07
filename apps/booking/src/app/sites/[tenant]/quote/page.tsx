@@ -14,7 +14,7 @@ import { getTenantPayments } from "@leadgen/core/stripe/accounts";
 import { pageMetadata } from "@/lib/seo";
 import { getRequestTenant, requireRequestTenant } from "@/lib/tenant";
 import { pageUrl } from "@/lib/urls";
-import { ContactLinks } from "@/components/contact-links";
+import { BookingClosed } from "@/components/booking-closed";
 import { SiteFrame, container } from "@/components/site";
 import { cn } from "@/lib/cn";
 import { BookingFlow } from "./booking-flow";
@@ -40,18 +40,9 @@ export default async function QuotePage({ searchParams }: PageProps<"/sites/[ten
 
   // offers_mobile / offers_unit here already mean "switched on and has a van
   // or bay to do it".
+  if (tenant.paused) return <BookingClosed tenant={tenant} embedded={embedded} />;
   if (!config || !config.services.length || !(config.settings.offers_mobile || config.settings.offers_unit)) {
-    return (
-      <SiteFrame tenant={tenant} embedded={embedded} bookButton={false}>
-        <main className="flex flex-1 items-center justify-center px-4 py-16 text-center">
-          <div className="grid max-w-sm justify-items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight">Online booking isn&apos;t open yet</h1>
-            <p className="text-sm text-neutral-600">Please get in touch with {tenant.name} directly and they&apos;ll book you in.</p>
-            <ContactLinks phone={tenant.contact.phone} email={tenant.contact.email} />
-          </div>
-        </main>
-      </SiteFrame>
-    );
+    return <BookingClosed tenant={tenant} embedded={embedded} heading="Online booking isn't open yet" />;
   }
 
   // ?service= preselects a service so a customer who clicked "Book" on one

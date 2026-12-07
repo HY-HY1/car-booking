@@ -10,7 +10,7 @@ import { getRequestTenant } from "@/lib/tenant";
 // needs a pass from the bot check (Turnstile, when it's set up).
 export async function sendEnquiryAction(input: unknown, human?: string | null): Promise<EnquiryResult> {
   const tenant = await getRequestTenant();
-  if (!tenant || !tenant.branding.extras.enquiries.show) return { ok: false, message: "This business isn't taking enquiries here." };
+  if (!tenant || tenant.paused || !tenant.branding.extras.enquiries.show) return { ok: false, message: "This business isn't taking enquiries here." };
   if (!(await isHuman(human, await visitorIp()))) return { ok: false, message: NOT_HUMAN };
   if (!(await withinLimit("enquiry", tenant.id))) return { ok: false, message: TOO_MANY };
   try {

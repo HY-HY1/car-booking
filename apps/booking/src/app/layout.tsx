@@ -27,7 +27,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description: site.description,
     icons: { icon: [icon(32), icon(48), icon(192)], apple: [icon(180)] },
     ...(seo.google_verification && { verification: { google: seo.google_verification } }),
-    ...(seo.hidden && { robots: { index: false, follow: false } }),
+    // A business whose subscription has lapsed shows only "closed for now".
+    ...((seo.hidden || tenant.paused) && { robots: { index: false, follow: false } }),
   };
 }
 

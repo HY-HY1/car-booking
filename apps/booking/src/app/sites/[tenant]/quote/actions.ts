@@ -41,43 +41,54 @@ async function tenantId() {
 
 const tooMany = { ok: false as const, code: "rate_limited", message: TOO_MANY };
 const notHuman = { ok: false as const, code: "not_human", message: NOT_HUMAN };
+// The business's subscription has lapsed (tenant.paused): the pages show
+// "closed for now", and a form left open from before gets this.
+const closed = {
+  ok: false as const,
+  code: "booking_closed",
+  message: "Online booking is closed for now. Please get in touch with the business directly.",
+};
 
-// The tenant's id, or null if this visitor or business is over the limit.
-async function limitedTenantId(name: LimitName) {
-  const id = await tenantId();
-  return (await withinLimit(name, id)) ? id : null;
+// The tenant's id, or the answer to send back instead: online booking is
+// closed, or this visitor or business is over the limit.
+async function admit(name: LimitName): Promise<{ id: string } | { refused: typeof closed | typeof tooMany }> {
+  const tenant = await requestTenant();
+  if (tenant.paused) return { refused: closed };
+  if (!(await withinLimit(name, tenant.id))) return { refused: tooMany };
+  return { id: tenant.id };
 }
 
 export async function checkAreaAction(postcode: string) {
-  const id = await limitedTenantId("lookup");
-  return id ? checkArea(id, postcode) : tooMany;
+  const a = await admit("lookup");
+  return "refused" in a ? a.refused : checkArea(a.id, postcode);
 }
 
 export async function checkPromoAction(code: string) {
-  const id = await limitedTenantId("promo");
-  return id ? findPromo(id, code) : tooMany;
+  const a = await admit("promo");
+  return "refused" in a ? a.refused : findPromo(a.id, code);
 }
 
 export async function saveLeadAction(input: LeadRequest, human?: string | null) {
   if (!(await isHuman(human, await visitorIp()))) return notHuman;
-  const id = await limitedTenantId("lead");
-  return id ? saveLead(id, input) : tooMany;
+  const a = await admit("lead");
+  return "refused" in a ? a.refused : saveLead(a.id, input);
 }
 
 export async function findOpenDatesAction(input: OpenDatesRequest) {
-  const id = await limitedTenantId("lookup");
-  return id ? findOpenDates(id, input) : tooMany;
+  const a = await admit("lookup");
+  return "refused" in a ? a.refused : findOpenDates(a.id, input);
 }
 
 export async function findSlotsAction(input: SlotRequest) {
-  const id = await limitedTenantId("lookup");
-  return id ? findSlots(id, input) : tooMany;
+  const a = await admit("lookup");
+  return "refused" in a ? a.refused : findSlots(a.id, input);
 }
 
 export async function bookAction(input: HoldRequest, human?: string | null) {
   if (!(await isHuman(human, await visitorIp()))) return notHuman;
   const tenant = await requestTenant();
   const id = tenant.id;
+  if (tenant.paused) return closed;
   if (!(await withinLimit("book", id))) return tooMany;
   const hold = await holdSlot(id, input);
   if (!hold.ok) return hold;
@@ -120,9 +131,9 @@ export async function bookAction(input: HoldRequest, human?: string | null) {
 }
 
 export async function uploadPhotoAction(formData: FormData) {
-  const id = await limitedTenantId("photo");
-  if (!id) return { ok: false as const, message: TOO_MANY };
-  return storePhoto(id, formData.get("photo"), {
+  const a = await admit("photo");
+  if ("refused" in a) return { ok: false as const, message: a.refused.message };
+  return storePhoto(a.id, formData.get("photo"), {
     width: Number(formData.get("width")),
     height: Number(formData.get("height")),
   });
@@ -132,8 +143,8 @@ export async function uploadPhotoAction(formData: FormData) {
 // check's id; quotes read the level from the stored check. Each check is a
 // paid call to Claude, hence the daily cap per business as well as per visitor.
 export async function assessPhotosAction(photoIds: string[]) {
-  const id = await limitedTenantId("assess");
-  return id ? assessCondition(id, photoIds) : tooMany;
+  const a = await admit("assess");
+  return "refused" in a ? a.refused : assessCondition(a.id, photoIds);
 }
 
 export async function removePhotoAction(id: string) {

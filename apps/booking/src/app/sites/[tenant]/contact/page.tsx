@@ -6,6 +6,7 @@ import { pageMetadata } from "@/lib/seo";
 import { requireRequestTenant } from "@/lib/tenant";
 import { pageUrl } from "@/lib/urls";
 import { cn } from "@/lib/cn";
+import { BookingClosed } from "@/components/booking-closed";
 import { SiteFrame, container } from "@/components/site";
 import { EnquiryForm } from "./enquiry-form";
 
@@ -19,6 +20,7 @@ export async function generateMetadata() {
 // introduced in Settings → Booking page → Trust and enquiries.
 export default async function ContactPage() {
   const tenant = await requireRequestTenant();
+  if (tenant.paused) return <BookingClosed tenant={tenant} />;
   const { enquiries } = tenant.branding.extras;
   if (!enquiries.show) notFound();
   const config = await loadBookingConfig(tenant.id);

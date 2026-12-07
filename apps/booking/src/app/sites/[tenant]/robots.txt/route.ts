@@ -11,7 +11,7 @@ export async function GET() {
   if (!tenant) return new Response("Not found", { status: 404 });
   const private_ = ["/manage/", "/confirmed/", "/subscribe", "/unsubscribe", "/privacy/request", "/embed-test"];
   const lines = ["User-agent: *", ...private_.map((p) => `Disallow: ${new URL(pageUrl(tenant, p, { absolute: true })).pathname}`)];
-  if (!tenant.branding.seo.hidden) lines.push("", `Sitemap: ${pageUrl(tenant, "/sitemap.xml", { absolute: true })}`);
+  if (!tenant.branding.seo.hidden && !tenant.paused) lines.push("", `Sitemap: ${pageUrl(tenant, "/sitemap.xml", { absolute: true })}`);
   return new Response(`${lines.join("\n")}\n`, {
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   });

@@ -36,6 +36,7 @@ const ERRORS: [string, string, string][] = [
   ["401", "missing_key", "No Authorization header, or it isn't in the form Bearer <key>."],
   ["401", "invalid_key", "The key doesn't exist or has been revoked."],
   ["403", "insufficient_scope", "The key works, but wasn't given the scope this endpoint needs."],
+  ["403", "account_inactive", "The business's subscription has ended, so its keys don't work until it's renewed."],
   ["404", "not_found", "No booking, lead, customer or webhook with that id for this business."],
   ["409", "not_set_up", "The business hasn't finished setting up its booking page, so it can't be quoted yet."],
   ["409", "limit_reached", "The business already has as many webhooks as it can."],

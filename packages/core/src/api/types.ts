@@ -39,6 +39,7 @@ export type ErrorCode =
   | "missing_key"
   | "invalid_key"
   | "insufficient_scope"
+  | "account_inactive"
   | "invalid_request"
   | "not_found"
   | "not_set_up"

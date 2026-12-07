@@ -18,7 +18,7 @@ import { ThemeToggle } from "./theme-toggle";
 // One column width for every page, so headers, content and footers line up.
 export const container = "mx-auto w-full max-w-5xl px-4 sm:px-6";
 
-type Tenant = Pick<PublicTenant, "id" | "name" | "slug" | "customDomain" | "branding" | "contact">;
+type Tenant = Pick<PublicTenant, "id" | "name" | "slug" | "customDomain" | "branding" | "contact" | "paused">;
 
 export function SiteFrame({
   tenant,
@@ -39,7 +39,7 @@ export function SiteFrame({
 }) {
   return (
     <>
-      {!embedded && <SiteHeader tenant={tenant} bookButton={bookButton} />}
+      {!embedded && <SiteHeader tenant={tenant} bookButton={bookButton && !tenant.paused} />}
       {children}
       {embedded ? <LegalLinks tenant={tenant} className="justify-center px-4 py-6" /> : <SiteFooter tenant={tenant} bottomBar={bottomBar} />}
     </>
@@ -86,9 +86,11 @@ export function SiteHeader({ tenant, bookButton = true }: { tenant: Tenant; book
           )}
         </Link>
         <nav aria-label="Main" className="flex shrink-0 items-center gap-1 text-sm sm:gap-2">
-          <Link href={pageUrl(tenant, "/#services")} className="hidden rounded-full px-3 py-2 font-medium opacity-80 transition hover:opacity-100 sm:inline-flex">
-            Services
-          </Link>
+          {!tenant.paused && (
+            <Link href={pageUrl(tenant, "/#services")} className="hidden rounded-full px-3 py-2 font-medium opacity-80 transition hover:opacity-100 sm:inline-flex">
+              Services
+            </Link>
+          )}
           {website && (
             <a href={website} className="hidden items-center gap-1 rounded-full px-3 py-2 font-medium opacity-80 transition hover:opacity-100 sm:inline-flex">
               Our website <ArrowUpRight className="size-3.5" aria-hidden />
@@ -176,23 +178,30 @@ export async function SiteFooter({ tenant, bottomBar = false }: { tenant: Tenant
             <OpeningHours sets={hours} className="max-w-xs" />
           </section>
         )}
+        {/* Booking links only while the business is taking bookings online
+            (not while its subscription has lapsed: tenant.paused). */}
+        {(!tenant.paused || website) && (
         <nav aria-label="Footer" className="grid content-start gap-2 text-sm">
-          <p className="font-medium">Book with us</p>
-          <Link href={pageUrl(tenant, "/#services")} className="text-neutral-600 hover:text-neutral-950">
-            Services
-          </Link>
-          <Link href={pageUrl(tenant, "/quote")} className="text-neutral-600 hover:text-neutral-950">
-            Check prices and book
-          </Link>
-          {tenant.branding.extras.enquiries.show && (
-            <Link href={pageUrl(tenant, "/contact")} className="text-neutral-600 hover:text-neutral-950">
-              Ask about a job
-            </Link>
-          )}
-          {tenant.branding.faqs.length > 0 && (
-            <Link href={pageUrl(tenant, "/#faqs")} className="text-neutral-600 hover:text-neutral-950">
-              Questions
-            </Link>
+          {!tenant.paused && (
+            <>
+              <p className="font-medium">Book with us</p>
+              <Link href={pageUrl(tenant, "/#services")} className="text-neutral-600 hover:text-neutral-950">
+                Services
+              </Link>
+              <Link href={pageUrl(tenant, "/quote")} className="text-neutral-600 hover:text-neutral-950">
+                Check prices and book
+              </Link>
+              {tenant.branding.extras.enquiries.show && (
+                <Link href={pageUrl(tenant, "/contact")} className="text-neutral-600 hover:text-neutral-950">
+                  Ask about a job
+                </Link>
+              )}
+              {tenant.branding.faqs.length > 0 && (
+                <Link href={pageUrl(tenant, "/#faqs")} className="text-neutral-600 hover:text-neutral-950">
+                  Questions
+                </Link>
+              )}
+            </>
           )}
           {website && (
             <a href={website} className="inline-flex items-center gap-1 text-neutral-600 hover:text-neutral-950">
@@ -200,6 +209,7 @@ export async function SiteFooter({ tenant, bottomBar = false }: { tenant: Tenant
             </a>
           )}
         </nav>
+        )}
       </div>
       <div className="border-t">
         <div className={cn(container, "flex flex-col gap-2 py-5 text-xs text-neutral-500 sm:flex-row sm:items-center sm:justify-between")}>

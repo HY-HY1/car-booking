@@ -1,6 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "../supabase/admin";
+import { hasAccess } from "../billing/rules";
 import { generateApiKey, hashApiKey } from "./key-format";
 import { cleanScopes } from "./scopes";
 import type { Scope } from "./types";
@@ -53,7 +54,9 @@ export async function revokeApiKey(tenantId: string, id: string) {
   if (error) throw error;
 }
 
-export type KeyHolder = { keyId: string; keyName: string; tenantId: string; scopes: Scope[] };
+// `active`: the business's subscription is current (billing/rules.ts
+// hasAccess). A lapsed one's keys are refused, as its dashboard is locked.
+export type KeyHolder = { keyId: string; keyName: string; tenantId: string; scopes: Scope[]; active: boolean };
 
 // The business a key belongs to and what it may do, or null for an unknown
 // or revoked key. Notes when it was last used, at most once an hour so
@@ -62,7 +65,7 @@ export async function holderOfApiKey(key: string): Promise<KeyHolder | null> {
   const db = createAdminClient();
   const { data, error } = await db
     .from("api_keys")
-    .select("id, name, tenant_id, last_used_at, scopes")
+    .select("id, name, tenant_id, last_used_at, scopes, tenant:tenants(subscription_status)")
     .eq("key_hash", hashApiKey(key))
     .is("revoked_at", null)
     .maybeSingle();
@@ -76,5 +79,12 @@ export async function holderOfApiKey(key: string): Promise<KeyHolder | null> {
       .eq("id", data.id);
     if (touchError) console.error("Couldn't record API key use", touchError);
   }
-  return { keyId: data.id, keyName: data.name, tenantId: data.tenant_id, scopes: cleanScopes(data.scopes ?? []) };
+  const tenant = (Array.isArray(data.tenant) ? data.tenant[0] : data.tenant) as { subscription_status: string | null } | null;
+  return {
+    keyId: data.id,
+    keyName: data.name,
+    tenantId: data.tenant_id,
+    scopes: cleanScopes(data.scopes ?? []),
+    active: Boolean(tenant) && hasAccess(tenant!.subscription_status),
+  };
 }

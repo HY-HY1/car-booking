@@ -10,6 +10,7 @@ import { seoSchema } from "./branding/seo";
 import { videoIntroSchema, videosSchema } from "./branding/videos";
 import { homeSchema } from "./branding/home";
 import { logoSizeSchema } from "./branding/logo-size";
+import { hasAccess } from "./billing/rules";
 import { createAdminClient } from "./supabase/admin";
 import { hostnameOf, routingConfig } from "./urls";
 
@@ -95,6 +96,12 @@ export type PublicTenant = {
   // one: where its booking pages live in subdomain mode.
   customDomain: string | null;
   branding: Branding;
+  // Its subscription has lapsed (cancelled, unpaid, or a sign-up that never
+  // added a card): the dashboard is locked (apps/admin lib/auth.ts), so the
+  // booking site takes no new bookings, enquiries or photo checks either.
+  // Customers with a booking can still open, pay for and cancel it, and the
+  // privacy and unsubscribe pages keep working.
+  paused: boolean;
   trackingIds: Record<string, string>;
   // How customers reach the business, everywhere on its booking pages: the
   // details entered under Settings → Booking page, and nothing else. Never
@@ -136,7 +143,7 @@ export async function getTenantBySlug(slug: string): Promise<PublicTenant | null
   const { data, error } = await createAdminClient()
     .from("tenants")
     .select(
-      "id, name, slug, trade, branding, tracking_ids, contact_email, contact_phone, legal_name, privacy_email, ico_registration, retention_months, privacy_policy_url, marketing_consent_text, domains(hostname, verified, is_primary)",
+      "id, name, slug, trade, subscription_status, branding, tracking_ids, contact_email, contact_phone, legal_name, privacy_email, ico_registration, retention_months, privacy_policy_url, marketing_consent_text, domains(hostname, verified, is_primary)",
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -147,6 +154,7 @@ export async function getTenantBySlug(slug: string): Promise<PublicTenant | null
     name: string;
     slug: string;
     trade: string | null;
+    subscription_status: string | null;
     branding: unknown;
     tracking_ids: Record<string, string> | null;
     contact_email: string | null;
@@ -169,6 +177,7 @@ export async function getTenantBySlug(slug: string): Promise<PublicTenant | null
     trade: tenant.trade,
     customDomain: primaryCustom(tenant.domains),
     branding,
+    paused: !hasAccess(tenant.subscription_status),
     trackingIds: tenant.tracking_ids ?? {},
     contact: { email: branding.page_email ?? null, phone: branding.page_phone ?? null },
     privacy: {

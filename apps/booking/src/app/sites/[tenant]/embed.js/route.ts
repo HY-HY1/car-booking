@@ -23,6 +23,18 @@ export async function GET() {
     });
   }
 
+  // A lapsed subscription: no button on their website, and their own calls
+  // to InstantQuote.open() quietly do nothing rather than throwing.
+  if (tenant.paused) {
+    return new Response(`window.InstantQuote = window.InstantQuote || { open: function () {}, close: function () {} };\n`, {
+      headers: {
+        "content-type": "text/javascript; charset=utf-8",
+        "cache-control": "public, max-age=300",
+        "access-control-allow-origin": "*",
+      },
+    });
+  }
+
   const quoteUrl = pageUrl(tenant, "/quote?embed=1", { absolute: true });
   const config = {
     name: tenant.name,

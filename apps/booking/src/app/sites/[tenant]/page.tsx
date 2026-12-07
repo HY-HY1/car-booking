@@ -16,6 +16,7 @@ import { pageMetadata } from "@/lib/seo";
 import { requireRequestTenant } from "@/lib/tenant";
 import { pageUrl } from "@/lib/urls";
 import { cn } from "@/lib/cn";
+import { BookingClosed } from "@/components/booking-closed";
 import { SiteFrame, container, shownPhone } from "@/components/site";
 import { AboutSection } from "@/components/home/about";
 import { BookBar } from "@/components/home/book-bar";
@@ -41,6 +42,7 @@ export async function generateMetadata() {
 
 export default async function Home() {
   const tenant = await requireRequestTenant();
+  if (tenant.paused) return <BookingClosed tenant={tenant} />;
   // Reviews, if the owner shows them (Settings → Booking page → Reviews on
   // your page): the Google ones they picked, or the newest good ones.
   const reviewSettings = tenant.branding.reviews;

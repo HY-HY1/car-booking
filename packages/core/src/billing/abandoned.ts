@@ -1,5 +1,5 @@
 import "server-only";
-import { removeOrphanLogins } from "../platform/businesses";
+import { removeBusinessFiles, removeOrphanLogins } from "../platform/businesses";
 import { createAdminClient } from "../supabase/admin";
 import { ABANDONED_AFTER_DAYS, AWAITING_CHECKOUT, isAbandonedSignup } from "./rules";
 
@@ -35,9 +35,18 @@ export async function removeAbandonedSignups(now = new Date(), days = ABANDONED_
       if (members.error) throw members.error;
       if (bookings.count) continue;
 
-      const removed = await db.from("tenants").delete().eq("id", tenant.id).eq("subscription_status", AWAITING_CHECKOUT);
+      // Still unpaid at this moment, or left alone: a card added just now wins.
+      const removed = await db
+        .from("tenants")
+        .delete()
+        .eq("id", tenant.id)
+        .eq("subscription_status", AWAITING_CHECKOUT)
+        .select("id");
       if (removed.error) throw removed.error;
+      if (!removed.data.length) continue;
       businesses++;
+      // Anything they uploaded while setting up (a logo, a cover).
+      await removeBusinessFiles(db, tenant.id);
 
       logins += await removeOrphanLogins(db, (members.data ?? []).map((m) => m.user_id as string), `abandoned signup ${tenant.slug}`);
     } catch (failure) {
