@@ -68,8 +68,8 @@ const ENV: { title: string; vars: [name: string, required: boolean, does: string
   {
     title: "Hosting and legal",
     vars: [
-      ["VERCEL_API_TOKEN", false, "Adding businesses' own domains automatically"],
-      ["VERCEL_PROJECT_ID", false, "Adding businesses' own domains automatically"],
+      ["VERCEL_API_TOKEN", false, "Connecting businesses' subdomains and own domains to Vercel"],
+      ["VERCEL_PROJECT_ID", false, "Connecting businesses' subdomains and own domains to Vercel"],
       ["NEXT_PUBLIC_LEGAL_NAME", true, "Your company name on the legal pages"],
       ["NEXT_PUBLIC_LEGAL_ADDRESS", true, "Your address on the legal pages"],
       ["NEXT_PUBLIC_COMPANY_NUMBER", false, "Your company number on the legal pages"],

@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import { CircleAlert, CircleCheck, CircleMinus } from "lucide-react";
 import { formatDateTime } from "@leadgen/core/dates";
 import { envChecks, migrationChecks, recentFailures, stripeMode, type Failure } from "@leadgen/core/platform/system";
+import { businessSubdomain } from "@leadgen/core/settings/domains-server";
 import { routingConfig } from "@leadgen/core/urls";
+import { ActionButton } from "@/components/platform/action-button";
 import { Panel } from "@/components/dashboard/overview/panel";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +14,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { requirePlatformAdmin } from "@/lib/platform";
 import { ago } from "@/lib/platform-format";
 import { adminUrl } from "@/lib/urls";
+import { connectAllSubdomainsAction } from "./actions";
 
 export const metadata: Metadata = { title: "System" };
 
@@ -34,6 +37,7 @@ async function System() {
   const unapplied = migrations.filter((m) => !m.applied);
   const mode = stripeMode();
   const routing = routingConfig();
+  const subdomainExample = businessSubdomain("your-business");
 
   return (
     <div className="grid gap-6">
@@ -81,6 +85,21 @@ async function System() {
           </ul>
         </Panel>
       </div>
+
+      {subdomainExample && (
+        <Panel>
+          <h2 className="mb-1 font-medium">Business addresses</h2>
+          <p className="mb-3 max-w-3xl text-sm text-muted-foreground">
+            Each business&apos;s booking pages live at its own subdomain, like <span className="font-mono text-xs">{subdomainExample}</span>. New
+            businesses are given to Vercel as they&apos;re made, which needs VERCEL_API_TOKEN and VERCEL_PROJECT_ID, and a{" "}
+            <span className="font-mono text-xs">*</span> CNAME record to <span className="font-mono text-xs">cname.vercel-dns.com</span> where the
+            domain&apos;s DNS is kept. For businesses made before that, or if one doesn&apos;t open, connect them all again; it&apos;s safe to repeat.
+          </p>
+          <ActionButton action={connectAllSubdomainsAction} pendingLabel="Connecting…">
+            Connect every business
+          </ActionButton>
+        </Panel>
+      )}
 
       <Panel>
         <h2 className="mb-1 font-medium">Settings</h2>

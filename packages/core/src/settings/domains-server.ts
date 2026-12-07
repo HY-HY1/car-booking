@@ -2,6 +2,7 @@ import "server-only";
 import { resolveCname, resolveTxt } from "node:dns/promises";
 import { createAdminClient } from "../supabase/admin";
 import { cnameTarget, newVerificationToken, VERIFY_PREFIX } from "./domains";
+import { hostnameOf, routingConfig } from "../urls";
 
 // Adding, checking and removing an owner's custom domain. domains has no
 // write policies, so these use the secret key; callers check the user is an
@@ -75,6 +76,50 @@ async function removeDomainFromHosting(hostname: string) {
   } catch (error) {
     console.error("[domains] couldn't reach Vercel to remove", hostname, error);
   }
+}
+
+// ------------------------------------------------------ businesses' subdomains
+// In subdomain mode each business lives at <slug>.<root domain>. The root's
+// DNS (Hostinger) has one wildcard record sending every subdomain to Vercel,
+// but Vercel only serves, and issues a certificate for, hosts added to the
+// project: a wildcard domain there would need Vercel's own nameservers. So
+// each business's subdomain is added when the business is made, and taken
+// away when it's deleted. Slugs never change, so nothing else needs it.
+
+// The business's own subdomain, or null when there isn't one to add: path
+// mode, or running locally (localhost needs no hosting).
+export function businessSubdomain(slug: string): string | null {
+  const cfg = routingConfig();
+  if (cfg.mode !== "subdomain") return null;
+  const root = hostnameOf(cfg.rootDomain);
+  if (!root || root === "localhost" || root.endsWith(".localhost")) return null;
+  return `${slug}.${root}`;
+}
+
+// Never throws: a business is still made if Vercel can't be reached, and the
+// System page's "Connect every business" puts it right later. True once
+// Vercel has it; null when there's nothing to add (see above).
+export async function connectBusinessSubdomain(slug: string): Promise<boolean | null> {
+  const hostname = businessSubdomain(slug);
+  if (!hostname) return null;
+  return addDomainToHosting(hostname);
+}
+
+export async function disconnectBusinessSubdomain(slug: string) {
+  const hostname = businessSubdomain(slug);
+  if (hostname) await removeDomainFromHosting(hostname);
+}
+
+// Every business's subdomain, for businesses made before this was automatic
+// or while Vercel couldn't be reached. Already-added ones are fine to repeat.
+export async function connectAllBusinessSubdomains() {
+  if (!hostingConnected()) return { ok: false as const, message: "Set VERCEL_API_TOKEN and VERCEL_PROJECT_ID first." };
+  if (!businessSubdomain("x")) return { ok: false as const, message: "Business subdomains are only used in subdomain mode on a real domain." };
+  const { data, error } = await createAdminClient().from("tenants").select("slug").order("created_at");
+  if (error) throw error;
+  const failed: string[] = [];
+  for (const { slug } of data) if (!(await connectBusinessSubdomain(slug))) failed.push(slug);
+  return { ok: true as const, connected: data.length - failed.length, failed };
 }
 
 async function lookup<T>(fn: () => Promise<T>): Promise<T | null> {

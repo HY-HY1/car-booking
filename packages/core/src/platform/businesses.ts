@@ -10,6 +10,7 @@ import { TEMPORARY_PASSWORD } from "../account/password-change";
 import { PHOTO_BUCKET } from "../photos";
 import { VIDEO_BUCKET } from "../branding/videos";
 import { getStripe } from "../stripe/client";
+import { connectBusinessSubdomain, disconnectBusinessSubdomain } from "../settings/domains-server";
 
 // Onboarding and managing businesses (tenants) from the platform admin panel.
 // Everything here uses the secret key, so callers must have already checked
@@ -157,6 +158,10 @@ export async function createBusiness(
     }
     const added = await db.from("tenant_members").insert(members);
     if (added.error) throw added.error;
+
+    // Its booking pages' address (<slug>.<root>) given to Vercel, so it
+    // works straight away. Never throws; the System page can retry it.
+    await connectBusinessSubdomain(input.slug);
 
     return {
       ok: true,
@@ -521,6 +526,7 @@ export async function deleteBusiness(tenantId: string): Promise<DeleteBusinessRe
   const removed = await db.from("tenants").delete().eq("id", tenantId);
   if (removed.error) throw removed.error;
 
+  await disconnectBusinessSubdomain(tenant.data.slug);
   const logins = await removeOrphanLogins(db, members.data.map((m) => m.user_id as string), `deleted business ${tenant.data.slug}`);
   return { photos, logins, subscriptionCancelled };
 }

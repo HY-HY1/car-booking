@@ -1,5 +1,6 @@
 import "server-only";
 import { removeBusinessFiles, removeOrphanLogins } from "../platform/businesses";
+import { disconnectBusinessSubdomain } from "../settings/domains-server";
 import { createAdminClient } from "../supabase/admin";
 import { ABANDONED_AFTER_DAYS, AWAITING_CHECKOUT, isAbandonedSignup } from "./rules";
 
@@ -47,6 +48,7 @@ export async function removeAbandonedSignups(now = new Date(), days = ABANDONED_
       businesses++;
       // Anything they uploaded while setting up (a logo, a cover).
       await removeBusinessFiles(db, tenant.id);
+      await disconnectBusinessSubdomain(tenant.slug);
 
       logins += await removeOrphanLogins(db, (members.data ?? []).map((m) => m.user_id as string), `abandoned signup ${tenant.slug}`);
     } catch (failure) {
