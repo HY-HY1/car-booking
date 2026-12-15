@@ -39,7 +39,7 @@ const ENV: { title: string; vars: [name: string, required: boolean, does: string
       ["RESEND_API_KEY", true, "Sending every email"],
       ["EMAIL_FROM_ADDRESS", true, "The default sender"],
       ["RESEND_WEBHOOK_SECRET", true, "Bounces and spam complaints"],
-      ["PLATFORM_ALERT_EMAIL", false, "Alerts to you"],
+      ["PLATFORM_ALERT_EMAIL", false, "Alerts to you, including each new error"],
       ["CONTACT_EMAIL", false, "The marketing site's contact form"],
     ],
   },
@@ -94,6 +94,7 @@ export function stripeMode(key = process.env.STRIPE_SECRET_KEY): "live" | "test"
 // One thing each migration added, to tell whether it has been run. Newest
 // first: the ones most likely to be missing.
 const MIGRATIONS: { file: string; table: string; column: string }[] = [
+  { file: "20261207120000_error_tracking", table: "error_events", column: "fingerprint" },
   { file: "20261117120000_launch_fixes", table: "customers", column: "email_marketing_requested_at" },
   { file: "20261115120000_multi_car", table: "booking_settings", column: "multi_car" },
   { file: "20261114120000_email_bounces", table: "customers", column: "email_bounced_at" },

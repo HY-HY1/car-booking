@@ -16,6 +16,7 @@ import { loadBookingPayments } from "../stripe/ledger";
 import { paymentSummary } from "../stripe/payment-rules";
 import { PRODUCT_NAME } from "../brand";
 import { hasAccess } from "../billing/rules";
+import { reportError } from "../monitoring/errors";
 import { emailBrandOf } from "../branding/email-brand";
 import {
   cancelled,
@@ -111,6 +112,7 @@ async function quietly(label: string, fn: () => Promise<unknown>) {
     await fn();
   } catch (error) {
     console.error(`[email] ${label} failed`, error);
+    await reportError(error, { source: "background", location: `email: ${label}` });
   }
 }
 

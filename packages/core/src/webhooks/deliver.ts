@@ -7,6 +7,7 @@ import { isIP, type LookupFunction } from "node:net";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { BOOKING_COLUMNS, bookingResource, LEAD_COLUMNS, leadResource, type BookingRow, type LeadRow } from "../api/resources";
 import { seal, unseal } from "../calendar/crypto";
+import { reportError } from "../monitoring/errors";
 import { createAdminClient } from "../supabase/admin";
 import {
   bookingEventFor,
@@ -45,6 +46,7 @@ async function quietly(label: string, fn: () => Promise<void>) {
     await fn();
   } catch (error) {
     console.error(`[webhooks] ${label} failed`, error);
+    await reportError(error, { source: "background", location: `webhooks: ${label}` });
   }
 }
 

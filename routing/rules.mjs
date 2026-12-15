@@ -16,7 +16,7 @@
 /** @typedef {{ source: string, has?: { type: "host", value: string | { suf: string } }[], destination: { service: Service } }} Rewrite */
 
 // The booking app's API routes. Everything else under /api is the admin app's.
-const BOOKING_API = ["/api/webhooks/stripe", "/api/webhooks/stripe-accounts", "/api/jobs/(.*)"];
+const BOOKING_API = ["/api/webhooks/stripe", "/api/webhooks/stripe-accounts", "/api/jobs/(.*)", "/api/health/booking"];
 
 /** @param {Record<string, string | undefined>} env */
 export function routingMode(env) {

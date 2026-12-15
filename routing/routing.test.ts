@@ -34,6 +34,8 @@ describe("path mode", () => {
   it("routes the API by path", () => {
     expect(app(path, "/api/webhooks/stripe")).toBe("booking");
     expect(app(path, "/api/webhooks/stripe-accounts")).toBe("booking");
+    expect(app(path, "/api/health/booking")).toBe("booking");
+    expect(app(path, "/api/health")).toBe("admin");
     expect(app(path, "/api/jobs/emails")).toBe("booking");
     expect(app(path, "/api/webhooks/stripe-billing")).toBe("admin");
     expect(app(path, "/api/v1/catalog")).toBe("admin");

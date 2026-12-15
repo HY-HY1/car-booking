@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import { reportBrowserError } from "@/lib/browser-errors";
 import "./globals.css";
 
 // Only when the root layout itself fails, so it brings its own <html>.
 export default function GlobalError({ error, retry }: { error: unknown; retry: () => void }) {
   useEffect(() => {
     console.error(error);
+    reportBrowserError(error);
   }, [error]);
 
   return (

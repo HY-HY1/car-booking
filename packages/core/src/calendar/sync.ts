@@ -1,6 +1,7 @@
 import "server-only";
 import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { reportError } from "../monitoring/errors";
 import { createAdminClient } from "../supabase/admin";
 import { apiUrl, appUrl } from "../urls";
 import { seal, unseal } from "./crypto";
@@ -53,7 +54,10 @@ async function quietly<T>(label: string, fn: () => Promise<T>): Promise<T | unde
     return await fn();
   } catch (error) {
     // Already recorded on the connection, and shown in the dashboard.
-    if (!(error instanceof NeedsReconnect)) console.error(`[calendar] ${label} failed`, error);
+    if (!(error instanceof NeedsReconnect)) {
+      console.error(`[calendar] ${label} failed`, error);
+      await reportError(error, { source: "background", location: `calendar: ${label}` });
+    }
     return undefined;
   }
 }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { CircleAlert, CircleCheck, CircleMinus } from "lucide-react";
 import { formatDateTime } from "@leadgen/core/dates";
+import { listErrors, type ErrorEvent } from "@leadgen/core/monitoring/errors";
 import { envChecks, migrationChecks, recentFailures, stripeMode, type Failure } from "@leadgen/core/platform/system";
 import { businessSubdomain } from "@leadgen/core/settings/domains-server";
 import { routingConfig } from "@leadgen/core/urls";
@@ -14,7 +15,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { requirePlatformAdmin } from "@/lib/platform";
 import { ago } from "@/lib/platform-format";
 import { adminUrl } from "@/lib/urls";
-import { connectAllSubdomainsAction } from "./actions";
+import { connectAllSubdomainsAction, markErrorFixedAction } from "./actions";
 
 export const metadata: Metadata = { title: "System" };
 
@@ -31,7 +32,8 @@ export default function SystemPage() {
 
 async function System() {
   await requirePlatformAdmin(adminUrl("/system"));
-  const [migrations, failures] = await Promise.all([migrationChecks(), recentFailures()]);
+  const [migrations, failures, errors] = await Promise.all([migrationChecks(), recentFailures(), listErrors()]);
+  const openErrors = errors?.filter((e) => !e.resolvedAt) ?? [];
   const env = envChecks();
   const missingRequired = env.flatMap((g) => g.checks).filter((c) => c.required && !c.set);
   const unapplied = migrations.filter((m) => !m.applied);
@@ -52,10 +54,15 @@ async function System() {
         <Badge tone={missingRequired.length ? "danger" : "success"}>
           {missingRequired.length ? `${missingRequired.length} required ${missingRequired.length === 1 ? "setting" : "settings"} missing` : "Required settings in place"}
         </Badge>
+        <Badge tone={errors === null ? "warning" : openErrors.length ? "danger" : "success"}>
+          {errors === null ? "Error log not set up" : openErrors.length ? `${openErrors.length} open ${openErrors.length === 1 ? "error" : "errors"}` : "No open errors"}
+        </Badge>
         <Badge tone={failures.lastStripeEventAt ? "neutral" : "warning"}>
           Last Stripe webhook: {failures.lastStripeEventAt ? ago(failures.lastStripeEventAt) : "none received"}
         </Badge>
       </section>
+
+      <ErrorList errors={errors} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel>
@@ -139,6 +146,68 @@ async function System() {
       <FailureList title="Webhook deliveries given up on" rows={failures.deliveries} empty="No failed webhook deliveries this week." />
       {failures.calendars.length > 0 && <FailureList title="Google Calendars needing reconnecting" rows={failures.calendars} empty="" />}
     </div>
+  );
+}
+
+const SOURCE_LABEL = { server: "Server", browser: "Browser", background: "Background" } as const;
+
+// What's gone wrong in either app (monitoring/errors.ts): open ones first,
+// each once with how often it's happened. The first of each was emailed to
+// PLATFORM_ALERT_EMAIL.
+function ErrorList({ errors }: { errors: ErrorEvent[] | null }) {
+  return (
+    <Panel>
+      <h2 className="mb-1 font-medium">Errors</h2>
+      <p className="mb-3 text-sm text-muted-foreground">
+        Anything that went wrong in either app, in visitors&apos; browsers or in background work, grouped so a repeat counts up. The first of each is
+        emailed to PLATFORM_ALERT_EMAIL. Mark one fixed once it is; it reopens if it happens again. Kept for 30 days after it was last seen.
+      </p>
+      {errors === null ? (
+        <EmptyState compact>Run migration 20261207120000_error_tracking.sql to start keeping errors.</EmptyState>
+      ) : errors.length === 0 ? (
+        <EmptyState compact>No errors recorded.</EmptyState>
+      ) : (
+        <ul className="divide-y">
+          {errors.map((e) => (
+            <li key={e.id} className={`grid gap-1 py-3 text-sm first:pt-0 last:pb-0 ${e.resolvedAt ? "opacity-60" : ""}`}>
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <span className="min-w-0 font-medium break-words">{e.message}</span>
+                <ActionButton
+                  action={markErrorFixedAction.bind(null, e.id, !e.resolvedAt)}
+                  variant="ghost"
+                  pendingLabel="Saving…"
+                  success={e.resolvedAt ? "Reopened" : "Marked fixed"}
+                >
+                  {e.resolvedAt ? "Reopen" : "Mark fixed"}
+                </ActionButton>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                <Badge tone={e.resolvedAt ? "success" : "danger"}>{e.resolvedAt ? "Fixed" : `${e.count}×`}</Badge>
+                <span>
+                  {e.app} · {SOURCE_LABEL[e.source]} · {e.name}
+                </span>
+                {e.location && <span className="font-mono break-all">{e.location}</span>}
+                {e.tenantSlug && (
+                  <Link href={adminUrl(`/businesses/${e.tenantSlug}`)} className="underline-offset-4 hover:underline">
+                    {e.tenantSlug}
+                  </Link>
+                )}
+                <span>
+                  last {ago(e.lastSeenAt)}, first {ago(e.firstSeenAt)}
+                </span>
+              </div>
+              {(e.stack || e.digest) && (
+                <details className="text-xs">
+                  <summary className="cursor-pointer text-muted-foreground">Details</summary>
+                  {e.digest && <p className="mt-1 text-muted-foreground">Digest {e.digest}: search for it in the Vercel logs.</p>}
+                  {e.stack && <pre className="mt-1 max-h-64 overflow-auto rounded bg-muted p-2 font-mono whitespace-pre-wrap">{e.stack}</pre>}
+                </details>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }
 

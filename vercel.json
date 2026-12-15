@@ -30,6 +30,12 @@
       }
     },
     {
+      "source": "/api/health/booking",
+      "destination": {
+        "service": "booking"
+      }
+    },
+    {
       "source": "/api/(.*)",
       "destination": {
         "service": "admin"

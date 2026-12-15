@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ErrorListener } from "@/components/error-listener";
 import { defaultFontVariable } from "@/lib/fonts";
 import { siteSeo } from "@/lib/seo";
 import { getRequestTenant } from "@/lib/tenant";
@@ -50,6 +51,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {/* Each page draws its own header and footer (components/site.tsx),
             as pages inside the embed panel leave them out. */}
         {children}
+        <ErrorListener />
       </body>
     </html>
   );
