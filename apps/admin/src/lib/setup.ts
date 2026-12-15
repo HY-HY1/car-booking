@@ -2,7 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { weeklyHoursSchema, type WeeklyHours } from "@leadgen/core/booking/config";
 import { setupProgress, setupSteps, type SetupInput } from "@leadgen/core/onboarding/steps";
-import { isCustomHostname } from "@leadgen/core/tenants";
+import { resumeStep, seenOf, wizardSteps, type WizardInput } from "@leadgen/core/onboarding/wizard";
+import { brandingSchema, isCustomHostname } from "@leadgen/core/tenants";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 
@@ -64,5 +65,48 @@ export async function loadSetupWith(supabase: SupabaseClient, tenantId: string) 
     // Its verified custom domain, if any: where tenantUrl() points its booking pages.
     customDomain: domains.data?.find((d) => d.verified && d.is_primary && isCustomHostname(d.hostname))?.hostname ?? null,
     offersMobile: input.offersMobile,
+    input,
   };
 }
+
+// What the setup wizard needs on top of the checklist: what's on the booking
+// page so far, and which steps the owner has been through.
+export const loadWizard = cache(async (tenantId: string) => {
+  const supabase = await createClient();
+  const [setup, area, tenant, progress] = await Promise.all([
+    loadSetup(tenantId),
+    supabase.from("booking_settings").select("service_area").eq("tenant_id", tenantId).maybeSingle(),
+    supabase.from("tenants").select("branding").eq("id", tenantId).single(),
+    // Read on its own so the wizard still works, as if nothing were seen,
+    // before the migration that adds it has run.
+    supabase.from("tenants").select("setup_progress").eq("id", tenantId).maybeSingle(),
+  ]);
+  if (area.error) throw area.error;
+  if (tenant.error) throw tenant.error;
+  if (progress.error) console.error("Couldn't read the setup progress", progress.error);
+  if (!setup) return null;
+
+  const branding = brandingSchema.parse(tenant.data.branding ?? {});
+  const serviceArea = (area.data?.service_area ?? {}) as Record<string, unknown>;
+  const input: WizardInput = {
+    ...setup.input,
+    areaKind:
+      "territories" in serviceArea
+        ? "territories"
+        : "radius_miles" in serviceArea
+          ? "radius"
+          : "districts" in serviceArea
+            ? "districts"
+            : "anywhere",
+    hasLogo: Boolean(branding.logo_url),
+    hasAbout: Boolean(branding.about.name || branding.about.text || branding.about.facts.length),
+    photos: branding.gallery.length,
+    faqs: branding.faqs.length,
+    seen: seenOf(progress.data?.setup_progress),
+  };
+  const steps = wizardSteps(input);
+  // A business already taking bookings when the wizard arrived isn't sent
+  // back to its welcome screen: Setup opens on the overview instead.
+  const established = setup.progress.ready && input.enquiries > 0;
+  return { setup, steps, input, resume: established ? null : resumeStep(steps) };
+});

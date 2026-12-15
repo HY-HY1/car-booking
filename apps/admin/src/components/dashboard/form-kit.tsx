@@ -11,6 +11,7 @@ import { toast } from "@/components/ui/toast";
 import { askToConfirm } from "@/components/ui/confirm-dialog";
 import { Badge } from "@/components/ui/badge";
 import { useChangeTracking } from "./unsaved-changes";
+import { useWizard, useWizardForm } from "./setup/wizard-forms";
 
 // The pieces the dashboard's editors are built from: a form that saves
 // through a server action and shows its errors, collapsible rows, and labelled
@@ -74,17 +75,71 @@ export function SaveForm({
   const [state, setState] = useState<SaveState>({});
   const [pending, startTransition] = useTransition();
   const form = useRef<HTMLFormElement>(null);
-  const { markSaved, changed } = useChangeTracking(form, !readOnly);
+  const { markSaved, changed, isChanged } = useChangeTracking(form, !readOnly);
   // "Saved" shows from a save until the next edit.
   const [savedShown, setSavedShown] = useState(false);
   // Read once the save has finished: while it's going, the fields are disabled
   // and a form leaves disabled fields out.
   const justSaved = useRef(false);
+  // A save the setup wizard is waiting on, told once the form counts as saved.
+  const settle = useRef<((saved: boolean) => void) | null>(null);
   useEffect(() => {
     if (pending || !justSaved.current) return;
     justSaved.current = false;
     markSaved();
+    settle.current?.(true);
+    settle.current = null;
   }, [pending, markSaved]);
+  // Remounted by its page after saving (some are keyed on what's saved): the
+  // save still counts.
+  useEffect(
+    () => () => {
+      settle.current?.(justSaved.current);
+      settle.current = null;
+    },
+    [],
+  );
+
+  // The step's Continue saves it instead of a button of its own. Forms that
+  // add something (resetOnSave) keep their button: an empty one has nothing to
+  // save, and what it adds often needs looking at before moving on.
+  const wizard = useWizard();
+  const save = (formData: FormData) =>
+    new Promise<boolean>((resolve) => {
+      startTransition(async () => {
+        let result: SaveState;
+        try {
+          result = await action(formData);
+        } catch (error) {
+          // The request itself failed (offline, or the host turned it away,
+          // e.g. images over its size limit). Say so and keep what was typed,
+          // rather than dropping into the page's error screen.
+          console.error("Save failed", error);
+          setState({ message: "Couldn't save. Check your connection and try again; if you added images, try smaller ones." });
+          resolve(false);
+          return;
+        }
+        setState(result);
+        if (!result.saved) {
+          resolve(false);
+          return;
+        }
+        if (!inWizard) toast.success(savedText);
+        if (resetOnSave) form.current?.reset();
+        justSaved.current = true;
+        settle.current = resolve;
+        setSavedShown(true);
+        onSaved?.();
+      });
+    });
+  const inWizard = useWizardForm(
+    {
+      element: () => form.current,
+      changed: () => alwaysEnabled || isChanged(),
+      save: () => (form.current ? save(new FormData(form.current)) : Promise.resolve(true)),
+    },
+    !readOnly && !resetOnSave,
+  );
 
   const needsChange = style.requireChanges && !resetOnSave && !alwaysEnabled;
   const canSave = !pending && (!needsChange || changed);
@@ -109,35 +164,21 @@ export function SaveForm({
       className="grid gap-5"
       onSubmit={(e) => {
         e.preventDefault();
+        // Enter in a field: on as Continue would.
+        if (inWizard) return wizard?.next();
         if (!canSave) return;
-        const formData = new FormData(e.currentTarget);
-        startTransition(async () => {
-          let result: SaveState;
-          try {
-            result = await action(formData);
-          } catch (error) {
-            // The request itself failed (offline, or the host turned it away,
-            // e.g. images over its size limit). Say so and keep what was typed,
-            // rather than dropping into the page's error screen.
-            console.error("Save failed", error);
-            setState({ message: "Couldn't save. Check your connection and try again; if you added images, try smaller ones." });
-            return;
-          }
-          setState(result);
-          if (result.saved) {
-            toast.success(savedText);
-            if (resetOnSave) form.current?.reset();
-            justSaved.current = true;
-            setSavedShown(true);
-            onSaved?.();
-          }
-        });
+        void save(new FormData(e.currentTarget));
       }}
     >
       <fieldset disabled={readOnly || pending} className="grid min-w-0 gap-5">
         {children(state.errors ?? {})}
       </fieldset>
-      {!readOnly &&
+      {inWizard && (state.message || state.errors) && (
+        <p role="status" className="text-sm text-destructive">
+          {state.message ?? "Check the highlighted fields."}
+        </p>
+      )}
+      {!readOnly && !inWizard &&
         (style.footer ? (
           <div
             className={cn(

@@ -23,6 +23,8 @@ export async function SetupNudge({ tenantId, slug }: { tenantId: string; slug: s
   if (!setup) return null;
 
   const href = appUrl(`/${slug}/setup`);
+  // The link and the website code, on the booking page settings.
+  const shareHref = appUrl(`/${slug}/booking-page#embed`);
 
   if (!setup.progress.ready) {
     const { doneRequired, totalRequired } = setup.progress;
@@ -32,9 +34,9 @@ export async function SetupNudge({ tenantId, slug }: { tenantId: string; slug: s
         className="mb-6 flex items-center justify-between gap-3 rounded-xl bg-card p-4 text-sm ring-1 ring-foreground/10 hover:bg-muted/40"
       >
         <span className="min-w-0">
-          <span className="block font-medium">Finish setting up</span>
+          <span className="block font-medium">Continue setting up</span>
           <span className="block text-muted-foreground">
-            {doneRequired} of {totalRequired} steps done before you take real bookings.
+            {doneRequired} of {totalRequired} essentials done. Pick up where you left off.
           </span>
         </span>
         <ArrowRight className="size-4 shrink-0" />
@@ -63,7 +65,7 @@ export async function SetupNudge({ tenantId, slug }: { tenantId: string; slug: s
       title: "Add the quote button to your website",
       text: "One line of code puts an Instant quote button on every page.",
       action: (
-        <Link href={href} className="inline-flex items-center gap-1 text-sm underline underline-offset-4">
+        <Link href={shareHref} className="inline-flex items-center gap-1 text-sm underline underline-offset-4">
           Get the code
         </Link>
       ),
@@ -73,7 +75,7 @@ export async function SetupNudge({ tenantId, slug }: { tenantId: string; slug: s
       title: "Share your booking link",
       text: "Put it in your Instagram bio, Google profile and WhatsApp replies.",
       action: (
-        <Link href={href} className="inline-flex items-center gap-1 text-sm underline underline-offset-4">
+        <Link href={shareHref} className="inline-flex items-center gap-1 text-sm underline underline-offset-4">
           Get the link
         </Link>
       ),

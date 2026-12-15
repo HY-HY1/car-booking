@@ -140,6 +140,7 @@ export function BrandingForm({
   showPhone,
   action,
   readOnly,
+  simple = false,
 }: {
   branding: Branding;
   businessName: string;
@@ -150,6 +151,9 @@ export function BrandingForm({
   showPhone: boolean;
   action: Action;
   readOnly: boolean;
+  // The setup wizard's shorter version: the fields that make the page look
+  // like theirs. The rest are still in the form, hidden, so saving keeps them.
+  simple?: boolean;
 }) {
   const [primary, setPrimary] = useState(branding.primary_color);
   const [accent, setAccent] = useState(branding.accent_color);
@@ -188,7 +192,7 @@ export function BrandingForm({
         <div className="grid gap-8 @4xl:grid-cols-[minmax(0,1fr)_20rem] @4xl:items-start">
           <div className="grid gap-8">
             <Group title="Colours" note="Each is adjusted so it stays clear in light and dark mode.">
-              <div className="grid gap-4 @lg:grid-cols-3">
+              <div className={cn("grid gap-4", simple ? "@lg:grid-cols-2" : "@lg:grid-cols-3")}>
                 <ColourField
                   label="Main colour"
                   name="primary_color"
@@ -205,15 +209,17 @@ export function BrandingForm({
                   error={errors.accent_color}
                   hint="Booking buttons and your charts."
                 />
-                <ColourField
-                  label="Menu highlight"
-                  name="secondary_color"
-                  value={secondary}
-                  onChange={setSecondary}
-                  error={errors.secondary_color}
-                  placeholder="Optional"
-                  hint="Blank uses the main colour."
-                />
+                <div className={cn(simple && "hidden")}>
+                  <ColourField
+                    label="Menu highlight"
+                    name="secondary_color"
+                    value={secondary}
+                    onChange={setSecondary}
+                    error={errors.secondary_color}
+                    placeholder="Optional"
+                    hint="Blank uses the main colour."
+                  />
+                </div>
               </div>
             </Group>
 
@@ -312,7 +318,7 @@ export function BrandingForm({
                   Customers can&apos;t see a phone number or email anywhere on your booking pages until you add one here.
                 </p>
               )}
-              <div className="grid gap-4 @lg:grid-cols-2">
+              <div className={cn("grid gap-4 @lg:grid-cols-2", simple && "hidden")}>
                 <Field
                   label="Your website"
                   name="website_url"
@@ -355,6 +361,7 @@ export function BrandingForm({
                   onChange={setLogo}
                   hint="Shown in light mode, and in emails."
                 />
+                <div className={cn(simple && "hidden")}>
                 <ImageField
                   key={`logo-dark-${generation}`}
                   label="Dark mode logo"
@@ -364,6 +371,7 @@ export function BrandingForm({
                   hint="Optional. A version that shows up on a dark background. Blank uses your logo."
                   dark
                 />
+                </div>
               </div>
               <fieldset className="grid content-start gap-2">
                 <legend className="mb-2 text-sm font-medium">Logo size</legend>
@@ -410,6 +418,7 @@ export function BrandingForm({
               )}
             </Group>
 
+            <div className={cn(simple && "hidden")}>
             <Group title="Button on your website" note="Added by the code under Add booking to your website, below.">
               <div className="grid gap-4 @lg:grid-cols-2">
                 <Field label="Button text" name="button_label" error={errors.button_label}>
@@ -464,6 +473,7 @@ export function BrandingForm({
                 </span>
               </div>
             </Group>
+            </div>
           </div>
           <div className="@4xl:sticky @4xl:top-6">
             <BookingPagePreview

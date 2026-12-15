@@ -26,6 +26,10 @@ let leaving = false;
 let undoingBack = false;
 
 const hasChanges = () => [...forms].some((changed) => changed());
+
+// Whether any watched form on the page has unsaved changes. For code that
+// moves on by itself (the setup wizard), which the guard below can't see.
+export const hasUnsavedChanges = hasChanges;
 const here = () => location.pathname + location.search;
 
 function confirmLeaving() {
@@ -179,5 +183,5 @@ export function useChangeTracking(form: RefObject<HTMLFormElement | null>, enabl
     };
   }, [enabled, form, isChanged]);
 
-  return { markSaved, changed, recheck: () => setChanged(isChanged()) };
+  return { markSaved, changed, isChanged, recheck: () => setChanged(isChanged()) };
 }

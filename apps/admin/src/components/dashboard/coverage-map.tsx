@@ -9,6 +9,7 @@ import type { SaveState } from "@/app/app/[tenant]/pricing/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { useWizardForm } from "./setup/wizard-forms";
 
 // Coverage Area: a map of circles, one per territory. Drag a circle to move
 // it, drag the handle on its edge to resize it. The first is the default
@@ -227,6 +228,21 @@ export function CoverageMap({
 
   const dirty = JSON.stringify(territories) !== savedJson;
 
+  const save = () =>
+    new Promise<boolean>((resolve) =>
+      startTransition(async () => {
+        const result = await action(territories.map((t) => ({ ...t, name: t.name.trim() })));
+        setState(result);
+        if (result.saved) {
+          setSavedJson(JSON.stringify(territories));
+          if (!inWizard) toast.success("Saved. Customers see this now.");
+        }
+        resolve(Boolean(result.saved));
+      }),
+    );
+  // In the setup wizard, the step's Continue saves the map.
+  const inWizard = useWizardForm({ element: () => container.current, changed: () => dirty, save }, !readOnly);
+
   function addTerritory() {
     // Starts at the middle of what's on screen, so it's easy to find.
     const centre = map.current?.getCenter();
@@ -245,7 +261,8 @@ export function CoverageMap({
 
   return (
     <div className="grid gap-4">
-      <div className="relative overflow-hidden rounded-xl border">
+      {/* isolate: keeps the map's own layers under sticky bars on the page. */}
+      <div className="relative isolate overflow-hidden rounded-xl border">
         <div
           ref={container}
           className="h-112 w-full bg-muted"
@@ -324,25 +341,15 @@ export function CoverageMap({
           <Button type="button" variant="outline" disabled={pending || territories.length >= MAX_TERRITORIES} onClick={addTerritory}>
             <Plus /> Add a territory
           </Button>
-          <Button
-            disabled={!dirty || pending}
-            onClick={() =>
-              startTransition(async () => {
-                const result = await action(territories.map((t) => ({ ...t, name: t.name.trim() })));
-                setState(result);
-                if (result.saved) {
-                  setSavedJson(JSON.stringify(territories));
-                  toast.success("Saved. Customers see this now.");
-                }
-              })
-            }
-          >
-            {pending ? "Saving…" : "Save coverage"}
-          </Button>
+          {!inWizard && (
+            <Button disabled={!dirty || pending} onClick={() => void save()}>
+              {pending ? "Saving…" : "Save coverage"}
+            </Button>
+          )}
           <p role="status" className="text-sm">
             {state.message ? (
               <span className="text-destructive">{state.message}</span>
-            ) : dirty ? (
+            ) : dirty && !inWizard ? (
               <span className="text-muted-foreground">Not saved yet.</span>
             ) : null}
           </p>
