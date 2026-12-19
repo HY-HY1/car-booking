@@ -237,12 +237,16 @@ export default async function BookingPage({ params }: PageProps<"/app/[tenant]/b
               <CardContent className="grid gap-2">
                 {b.customer ? (
                   <>
-                    <Link
-                      href={appUrl(`/${slug}/customers/${b.customer.id}`)}
-                      className="w-fit font-medium underline-offset-4 hover:underline"
-                    >
-                      {b.customer.name}
-                    </Link>
+                    {can("customers.view") ? (
+                      <Link
+                        href={appUrl(`/${slug}/customers/${b.customer.id}`)}
+                        className="w-fit font-medium underline-offset-4 hover:underline"
+                      >
+                        {b.customer.name}
+                      </Link>
+                    ) : (
+                      <p className="font-medium">{b.customer.name}</p>
+                    )}
                     {b.customer.phone && (
                       <a href={`tel:${b.customer.phone}`} className="flex items-center gap-2 hover:underline">
                         <Phone className="size-4 text-muted-foreground" />

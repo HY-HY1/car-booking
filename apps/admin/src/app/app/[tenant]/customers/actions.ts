@@ -153,7 +153,7 @@ export async function deleteCustomer(
   id: string,
 ): Promise<{ error?: string }> {
   const { tenant, can } = await requireTenant(slug);
-  if (!can("customers.delete")) {
+  if (!can("customers.erase")) {
     return { error: "Your access level doesn't include erasing customers." };
   }
 
@@ -175,7 +175,7 @@ export async function deleteCustomer(
 // Folds a duplicate into this customer, in one transaction in the database.
 export async function mergeCustomerAction(slug: string, keepId: string, removeId: string): Promise<{ error?: string }> {
   const { tenant, can } = await requireTenant(slug);
-  if (!can("customers.delete")) return { error: "Your access level doesn't include merging customers." };
+  if (!can("customers.bulk")) return { error: "Your access level doesn't include merging customers." };
   if (!z.uuid().safeParse(keepId).success || !z.uuid().safeParse(removeId).success) return { error: "That customer no longer exists." };
 
   const { data, error } = await createAdminClient().rpc("merge_customers", { p_tenant: tenant.id, p_keep: keepId, p_remove: removeId });
@@ -191,7 +191,7 @@ export async function mergeCustomerAction(slug: string, keepId: string, removeId
 
 export async function deletePhoto(slug: string, photoId: string): Promise<{ error?: string }> {
   const { tenant, can } = await requireTenant(slug);
-  if (!can("customers.delete")) return { error: "Your access level doesn't include deleting photos." };
+  if (!can("photos.delete")) return { error: "Your access level doesn't include deleting photos." };
   try {
     await deletePhotos(tenant.id, { id: photoId });
   } catch (error) {

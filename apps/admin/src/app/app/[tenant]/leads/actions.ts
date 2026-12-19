@@ -7,7 +7,7 @@ import { logActivity } from "@/lib/activity";
 import { requireAccess } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
-// Working a lead. For the office and up; the business is the one from the
+// Working a lead. For managers and up; the business is the one from the
 // URL's membership check, and RLS enforces the same.
 
 const COULD_NOT = "Couldn't save that. Try again.";

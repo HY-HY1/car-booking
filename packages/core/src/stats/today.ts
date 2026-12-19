@@ -122,9 +122,12 @@ async function readLeads(db: Db, tenantId: string, now: Date): Promise<Attention
   };
 }
 
+// `onlyStaff`: just the jobs given to that staff entry (someone who sees
+// only their own jobs); null for none at all (not linked to an entry yet).
 export async function getToday(
   tenantId: string,
   allowed: { approvals: boolean; unpaid: boolean; leads: boolean },
+  options: { onlyStaff?: string | null } = {},
 ): Promise<Today> {
   const db = createAdminClient();
   const now = new Date();
@@ -136,16 +139,22 @@ export async function getToday(
   const dayStart = zonedTimeToUtc(date, "00:00", timezone);
   const dayEnd = zonedTimeToUtc(addDays(date, 1), "00:00", timezone);
 
+  let jobsQuery = db
+    .from("bookings")
+    .select("id, starts_at, ends_at, status, postcode, customer:customers(name), service:services(name)")
+    .eq("tenant_id", tenantId)
+    .in("status", ["confirmed", "completed", "no_show"])
+    .lt("starts_at", dayEnd.toISOString())
+    .gt("ends_at", dayStart.toISOString())
+    .order("starts_at")
+    .limit(50);
+  if (options.onlyStaff !== undefined) {
+    // No entry: an id nothing has, so the query still runs and comes back empty.
+    jobsQuery = jobsQuery.eq("staff_id", options.onlyStaff ?? "00000000-0000-0000-0000-000000000000");
+  }
+
   const [jobs, approvals, unpaid, leads] = await Promise.all([
-    db
-      .from("bookings")
-      .select("id, starts_at, ends_at, status, postcode, customer:customers(name), service:services(name)")
-      .eq("tenant_id", tenantId)
-      .in("status", ["confirmed", "completed", "no_show"])
-      .lt("starts_at", dayEnd.toISOString())
-      .gt("ends_at", dayStart.toISOString())
-      .order("starts_at")
-      .limit(50),
+    jobsQuery,
     allowed.approvals ? readApprovals(db, tenantId) : null,
     allowed.unpaid ? readUnpaid(db, tenantId, now) : null,
     allowed.leads ? readLeads(db, tenantId, now) : null,

@@ -17,7 +17,7 @@ export default async function SettingsLayout({
   await connection();
   const { tenant: slug } = await params;
   const { role, can } = await requireTenant(slug);
-  // Technicians only have their own account here, so nothing to choose between.
+  // Employees only have their own account here, so nothing to choose between.
   const nav = can("settings.view");
   return (
     <SaveFormDefaults requireChanges footer>

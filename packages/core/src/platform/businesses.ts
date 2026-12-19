@@ -152,9 +152,10 @@ export async function createBusiness(
       : await ensureUser(db, input.ownerEmail);
     if (owner.tempPassword) createdUserId = owner.userId;
     const members = [{ tenant_id: tenantId, user_id: owner.userId, role: "owner" }];
-    // So the platform admin can open the new business's dashboard to help.
+    // So the platform admin can open the new business's dashboard to help:
+    // as an admin, since a business has one owner.
     if (input.addMe && actingUserId !== owner.userId) {
-      members.push({ tenant_id: tenantId, user_id: actingUserId, role: "owner" });
+      members.push({ tenant_id: tenantId, user_id: actingUserId, role: "admin" });
     }
     const added = await db.from("tenant_members").insert(members);
     if (added.error) throw added.error;
@@ -328,18 +329,25 @@ export async function getBusinessBySlug(slug: string): Promise<BusinessSummary |
 
 export type MemberResult = { email: string; tempPassword: string | null; alreadyMember: boolean };
 
+// Someone made owner here takes over from the current one, who becomes an
+// admin: a business has one owner.
 export async function addMember(tenantId: string, email: string, role: Role): Promise<MemberResult> {
   const db = createAdminClient();
   const user = await ensureUser(db, email);
   const { data, error } = await db
     .from("tenant_members")
-    .upsert({ tenant_id: tenantId, user_id: user.userId, role }, { onConflict: "tenant_id,user_id", ignoreDuplicates: true })
+    .upsert(
+      { tenant_id: tenantId, user_id: user.userId, role: role === "owner" ? "admin" : role },
+      { onConflict: "tenant_id,user_id", ignoreDuplicates: true },
+    )
     .select("user_id");
   if (error) {
     if (user.tempPassword) await db.auth.admin.deleteUser(user.userId);
     throw error;
   }
-  return { email, tempPassword: user.tempPassword, alreadyMember: data.length === 0 };
+  const alreadyMember = data.length === 0;
+  if (role === "owner" && !alreadyMember) await makeOwner(db, tenantId, user.userId);
+  return { email, tempPassword: user.tempPassword, alreadyMember };
 }
 
 // Takes two-factor login off an account, for someone who has lost their app.
@@ -393,32 +401,32 @@ export async function setPrimaryDomain(tenantId: string, domainId: string) {
 
 // ---------------------------------------------------------------- people
 
-async function ownerCount(db: SupabaseClient, tenantId: string) {
-  const { count, error } = await db
-    .from("tenant_members")
-    .select("user_id", { count: "exact", head: true })
-    .eq("tenant_id", tenantId)
-    .eq("role", "owner");
-  if (error) throw error;
-  return count ?? 0;
-}
-
 async function memberRole(db: SupabaseClient, tenantId: string, userId: string) {
   const { data, error } = await db.from("tenant_members").select("role").eq("tenant_id", tenantId).eq("user_id", userId).maybeSingle();
   if (error) throw error;
   return (data?.role as Role | undefined) ?? null;
 }
 
-const LAST_OWNER = "Every business needs at least one owner. Add another owner first.";
+// Hands the business over in one statement; the old owner becomes an admin.
+async function makeOwner(db: SupabaseClient, tenantId: string, userId: string) {
+  const { error } = await db.rpc("transfer_tenant_ownership", { p_tenant: tenantId, p_new_owner: userId });
+  if (error) throw error;
+}
 
-// Changes what someone can do on a business. The last owner can't be moved
-// off owner, or nobody could manage billing or access.
+const KEEP_OWNER = "Every business needs an owner. Make someone else the owner first.";
+
+// Changes what someone can do on a business. Making someone owner hands the
+// business to them; the owner can't be moved off owner any other way.
 export async function setMemberRole(tenantId: string, userId: string, role: Role) {
   const db = createAdminClient();
   const current = await memberRole(db, tenantId, userId);
   if (!current) return { ok: false as const, message: "They aren't on this business." };
   if (current === role) return { ok: true as const };
-  if (current === "owner" && (await ownerCount(db, tenantId)) <= 1) return { ok: false as const, message: LAST_OWNER };
+  if (current === "owner") return { ok: false as const, message: KEEP_OWNER };
+  if (role === "owner") {
+    await makeOwner(db, tenantId, userId);
+    return { ok: true as const };
+  }
   const { error } = await db.from("tenant_members").update({ role }).eq("tenant_id", tenantId).eq("user_id", userId);
   if (error) throw error;
   return { ok: true as const };
@@ -429,9 +437,11 @@ export async function removeMember(tenantId: string, userId: string) {
   const db = createAdminClient();
   const current = await memberRole(db, tenantId, userId);
   if (!current) return { ok: true as const };
-  if (current === "owner" && (await ownerCount(db, tenantId)) <= 1) return { ok: false as const, message: LAST_OWNER };
+  if (current === "owner") return { ok: false as const, message: KEEP_OWNER };
   const { error } = await db.from("tenant_members").delete().eq("tenant_id", tenantId).eq("user_id", userId);
   if (error) throw error;
+  const unlinked = await db.from("staff").update({ user_id: null }).eq("tenant_id", tenantId).eq("user_id", userId);
+  if (unlinked.error) throw unlinked.error;
   return { ok: true as const };
 }
 

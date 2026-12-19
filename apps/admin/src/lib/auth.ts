@@ -108,3 +108,18 @@ export async function requireAccess(slug: string, permission: Permission) {
   if (!result.can(permission)) redirect(appUrl(`/${encodeURIComponent(slug)}/no-access`));
   return result;
 }
+
+// The staff entry the signed-in person works as in this business, if any:
+// for someone who sees only their own jobs (no "bookings.all"), those are the
+// jobs assigned to it.
+export const getMyStaffId = cache(async (tenantId: string, userId: string): Promise<string | null> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("staff")
+    .select("id")
+    .eq("tenant_id", tenantId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data?.id ?? null;
+});

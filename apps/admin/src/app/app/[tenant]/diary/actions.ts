@@ -58,11 +58,11 @@ export async function setBookingStatusAction(
   const { tenant, user, can } = await requireTenant(slug);
   const status = statusSchema.safeParse(next);
   if (!status.success || !z.uuid().safeParse(bookingId).success) return { error: "That isn't a change we can make." };
-  // Technicians mark jobs done or a no-show; cancelling and putting a job
+  // Employees mark their jobs done or a no-show; cancelling and putting a job
   // back are for whoever manages bookings.
   const manages = can("bookings.manage");
   if (!manages && (status.data === "cancelled" || status.data === "confirmed")) {
-    return { error: "Your access level doesn't include cancelling jobs. Ask the office." };
+    return { error: "Your access level doesn't include cancelling jobs. Ask a manager." };
   }
   if (refundPence !== 0) {
     if (status.data !== "cancelled" || !Number.isInteger(refundPence) || refundPence < 0) return { error: "That isn't a change we can make." };
@@ -142,7 +142,7 @@ export async function setBookingStatusAction(
 
 export async function moveBookingAction(slug: string, bookingId: string, move: MoveRequest): Promise<{ error?: string }> {
   const { tenant, can } = await requireTenant(slug);
-  if (!can("bookings.manage")) return { error: "Your access level doesn't include moving jobs. Ask the office." };
+  if (!can("bookings.manage")) return { error: "Your access level doesn't include moving jobs. Ask a manager." };
   const result = await moveBooking(tenant.id, bookingId, move);
   if (!result.error) {
     await logActivity(tenant.id, "booking.moved", "Moved a job", { type: "booking", id: bookingId });

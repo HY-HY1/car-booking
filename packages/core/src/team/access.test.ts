@@ -1,62 +1,92 @@
 import { describe, expect, it } from "vitest";
-import { can, isRole, PERMISSIONS, ROLE_KEYS, wouldLeaveNoOwner } from "./access";
+import {
+  assignableRoles,
+  can,
+  canAssignRole,
+  canRemoveMember,
+  canTransferOwnership,
+  isRole,
+  PERMISSIONS,
+  ROLE_KEYS,
+  type Permission,
+  type Role,
+} from "./access";
+
+const allowed = (role: Role) => (Object.keys(PERMISSIONS) as Permission[]).filter((p) => can(role, p)).sort();
 
 describe("access levels", () => {
-  it("gives owners everything", () => {
-    for (const p of Object.keys(PERMISSIONS) as (keyof typeof PERMISSIONS)[]) expect(can("owner", p)).toBe(true);
+  it("gives the owner everything", () => {
+    for (const p of Object.keys(PERMISSIONS) as Permission[]) expect(can("owner", p)).toBe(true);
   });
 
-  it("keeps billing, logins, Stripe, API keys and closing the account for owners", () => {
-    for (const p of ["billing", "team.manage", "stripe.connect", "api", "data.export", "account.close"] as const) {
-      expect(can("manager", p)).toBe(false);
-      expect(can("staff", p)).toBe(false);
-      expect(can("technician", p)).toBe(false);
+  it("keeps the account holder's things for the owner", () => {
+    const ownerOnly = (Object.keys(PERMISSIONS) as Permission[]).filter((p) => !can("admin", p)).sort();
+    expect(ownerOnly).toEqual(
+      ["account.close", "billing", "customers.erase", "data.export", "stripe.connect", "team.remove"].sort(),
+    );
+  });
+
+  it("lets admins run everything else", () => {
+    for (const p of ["settings.edit", "pricing.edit", "staff.edit", "money", "api", "team.invite", "customers.bulk", "photos.delete", "setup", "activity.view", "reviews.reply"] as const) {
+      expect(can("admin", p)).toBe(true);
     }
   });
 
-  it("lets managers run the business", () => {
-    for (const p of ["settings.edit", "pricing.edit", "money", "customers.delete", "bookings.manage"] as const) {
-      expect(can("manager", p)).toBe(true);
-    }
+  it("lets managers run the bookings, money included, but not change settings", () => {
+    expect(allowed("manager")).toEqual(
+      ["bookings.all", "bookings.manage", "customers.view", "diary.view", "jobs.update", "leads.view", "money", "pricing.view", "settings.view"].sort(),
+    );
   });
 
-  it("gives the office bookings and customers but not money or editing", () => {
-    expect(can("staff", "customers.view")).toBe(true);
-    expect(can("staff", "leads.view")).toBe(true);
-    expect(can("staff", "bookings.manage")).toBe(true);
-    expect(can("staff", "settings.view")).toBe(true);
-    expect(can("staff", "settings.edit")).toBe(false);
-    expect(can("staff", "money")).toBe(false);
+  it("limits employees to their own jobs", () => {
+    expect(allowed("employee")).toEqual(["diary.view", "jobs.update"]);
+    expect(can("employee", "bookings.all")).toBe(false);
   });
 
-  it("limits technicians to the diary and their jobs", () => {
-    const allowed = (Object.keys(PERMISSIONS) as (keyof typeof PERMISSIONS)[]).filter((p) => can("technician", p));
-    expect(allowed.sort()).toEqual(["diary.view", "jobs.update"]);
-  });
-
-  it("refuses unknown roles", () => {
-    expect(can("admin", "diary.view")).toBe(false);
+  it("refuses unknown and old roles", () => {
+    for (const old of ["staff", "technician", "superuser"]) expect(can(old, "diary.view")).toBe(false);
     expect(can(null, "diary.view")).toBe(false);
-    expect(isRole("technician")).toBe(true);
-    expect(ROLE_KEYS).toEqual(["owner", "manager", "staff", "technician"]);
+    expect(isRole("employee")).toBe(true);
+    expect(ROLE_KEYS).toEqual(["owner", "admin", "manager", "employee"]);
   });
 });
 
-describe("keeping an owner", () => {
-  const team = [
-    { userId: "a", role: "owner" },
-    { userId: "b", role: "manager" },
-  ];
-
-  it("won't demote or remove the only owner", () => {
-    expect(wouldLeaveNoOwner(team, { userId: "a", newRole: "manager" })).toBe(true);
-    expect(wouldLeaveNoOwner(team, { userId: "a", newRole: null })).toBe(true);
+describe("changing levels", () => {
+  it("lets the owner give any level but owner", () => {
+    expect(assignableRoles("owner", null)).toEqual(["admin", "manager", "employee"]);
+    expect(canAssignRole("owner", "employee", "admin")).toBe(true);
+    expect(canAssignRole("owner", "admin", "manager")).toBe(true);
+    expect(canAssignRole("owner", "manager", "owner")).toBe(false);
   });
 
-  it("allows it once there's another owner", () => {
-    const two = [...team, { userId: "c", role: "owner" }];
-    expect(wouldLeaveNoOwner(two, { userId: "a", newRole: null })).toBe(false);
-    expect(wouldLeaveNoOwner(team, { userId: "b", newRole: "owner" })).toBe(false);
-    expect(wouldLeaveNoOwner(team, { userId: "b", newRole: null })).toBe(false);
+  it("keeps admins below themselves", () => {
+    expect(assignableRoles("admin", null)).toEqual(["manager", "employee"]);
+    expect(canAssignRole("admin", "employee", "manager")).toBe(true);
+    expect(canAssignRole("admin", "manager", "admin")).toBe(false);
+    expect(canAssignRole("admin", "admin", "manager")).toBe(false);
+    expect(canAssignRole("admin", null, "admin")).toBe(false);
+  });
+
+  it("never changes the owner's level", () => {
+    expect(assignableRoles("owner", "owner")).toEqual([]);
+    expect(assignableRoles("admin", "owner")).toEqual([]);
+  });
+
+  it("gives managers and employees no say", () => {
+    expect(assignableRoles("manager", null)).toEqual([]);
+    expect(assignableRoles("employee", "employee")).toEqual([]);
+  });
+
+  it("lets only the owner remove people, never themselves", () => {
+    expect(canRemoveMember("owner", "admin")).toBe(true);
+    expect(canRemoveMember("owner", "employee")).toBe(true);
+    expect(canRemoveMember("owner", "owner")).toBe(false);
+    expect(canRemoveMember("admin", "employee")).toBe(false);
+  });
+
+  it("hands ownership only from the owner to an admin", () => {
+    expect(canTransferOwnership("owner", "admin")).toBe(true);
+    expect(canTransferOwnership("owner", "manager")).toBe(false);
+    expect(canTransferOwnership("admin", "admin")).toBe(false);
   });
 });

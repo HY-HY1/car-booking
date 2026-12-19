@@ -63,7 +63,7 @@ export function navSections(role: Role, setupDone: boolean) {
       ...section,
       items: section.items
         .filter((i) => (!i.permission || can(role, i.permission)) && !(i.href === "/setup" && setupDone))
-        // Technicians only have their own account under Settings.
+        // Employees only have their own account under Settings.
         .map((i) => (i.href === "/settings" && !can(role, "settings.view") ? { ...i, href: "/settings/account" } : i)),
     }))
     .filter((section) => section.items.length > 0);

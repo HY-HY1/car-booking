@@ -113,9 +113,9 @@ async function Business({ params }: { params: Promise<{ slug: string }> }) {
               variant="default"
               size="default"
               pendingLabel="Adding you…"
-              success="You're on this business as an owner"
+              success="You're on this business as an admin"
               confirm={{
-                title: `Join ${b.name} as an owner?`,
+                title: `Join ${b.name} as an admin?`,
                 description: "You'll be able to open their dashboard. They'll see you in their team list and activity log; remove yourself under People when you're done.",
                 confirmLabel: "Join",
               }}

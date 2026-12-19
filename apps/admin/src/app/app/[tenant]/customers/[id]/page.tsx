@@ -53,7 +53,7 @@ export default async function CustomerPage({
 
   // Looking for a duplicate to fold in.
   const mergeTerm = typeof (await searchParams).merge === "string" ? ((await searchParams).merge as string).trim() : "";
-  const canMerge = can("customers.delete") && !customer.anonymised_at;
+  const canMerge = can("customers.bulk") && !customer.anonymised_at;
   const matches = canMerge && mergeTerm ? (await listCustomers(tenant.id, { q: mergeTerm, page: 1 })).customers.filter((c) => c.id !== customer.id).slice(0, 10) : [];
 
   const source =
@@ -116,7 +116,7 @@ export default async function CustomerPage({
           {photos.length ? (
             <PhotoGallery
               photos={photos}
-              canDelete={can("customers.delete")}
+              canDelete={can("photos.delete")}
               deleteAction={deletePhoto.bind(null, slug)}
             />
           ) : (
@@ -188,7 +188,7 @@ export default async function CustomerPage({
           </section>
         )}
 
-        {can("customers.delete") && !customer.anonymised_at && (
+        {can("customers.bulk") && !customer.anonymised_at && (
           <section aria-labelledby="privacy-heading" className="border-t pt-6">
             <h2 id="privacy-heading" className="mb-1 font-medium">
               Their data (GDPR)
@@ -198,6 +198,7 @@ export default async function CustomerPage({
               sure who is asking. If they ask to be erased, erasing removes their name, contact details,
               address, notes, vehicles and photos. Past jobs stay in your records without their details,
               for your accounts. Log the request under Settings, Privacy.
+              {!can("customers.erase") && " Only the owner can erase a customer."}
             </p>
             <div className="flex flex-wrap items-start gap-3">
               <a
@@ -207,10 +208,12 @@ export default async function CustomerPage({
                 <Download className="size-4" />
                 Download their data
               </a>
-              <DeleteCustomerButton
-                name={customer.name}
-                action={deleteCustomer.bind(null, slug, customer.id)}
-              />
+              {can("customers.erase") && (
+                <DeleteCustomerButton
+                  name={customer.name}
+                  action={deleteCustomer.bind(null, slug, customer.id)}
+                />
+              )}
             </div>
           </section>
         )}

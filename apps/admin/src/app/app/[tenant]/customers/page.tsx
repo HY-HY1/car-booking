@@ -42,7 +42,7 @@ export default async function CustomersPage({
               Campaigns
             </Link>
           )}
-          {can("customers.delete") && (
+          {can("customers.bulk") && (
             <>
               <Link href={`${base}/import`} className={cn(buttonVariants({ variant: "ghost", size: "lg" }))}>
                 Import

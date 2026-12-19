@@ -18,7 +18,7 @@ export type ImportState = {
 // see customers/import-rules.ts.
 export async function importCustomersAction(slug: string, _prev: ImportState, formData: FormData): Promise<ImportState> {
   const { tenant, can } = await requireTenant(slug);
-  if (!can("customers.delete")) return { error: "Your access level doesn't include importing customers." };
+  if (!can("customers.bulk")) return { error: "Your access level doesn't include importing customers." };
 
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a CSV file." };

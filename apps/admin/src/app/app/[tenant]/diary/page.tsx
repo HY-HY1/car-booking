@@ -34,7 +34,8 @@ import { RemoveTimeOff } from "@/components/dashboard/diary/remove-time-off";
 import { RoutePlanner } from "@/components/dashboard/diary/route-planner";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { buttonVariants } from "@/components/ui/button";
-import { requireTenant } from "@/lib/auth";
+import { getMyStaffId, requireTenant } from "@/lib/auth";
+import { NotLinkedNote } from "@/components/dashboard/not-linked-note";
 import { timeOffLabel, viewLabel } from "@/lib/diary-display";
 import { listJobPhotos } from "@/lib/photos";
 import { createClient } from "@/lib/supabase/server";
@@ -51,7 +52,9 @@ export default async function DiaryPage({
   searchParams,
 }: PageProps<"/app/[tenant]/diary">) {
   const { tenant: slug } = await params;
-  const { tenant, can } = await requireTenant(slug);
+  const { tenant, user, can } = await requireTenant(slug);
+  // Someone who sees only their own jobs, with no staff entry to have any.
+  const notLinked = !can("bookings.all") && !(await getMyStaffId(tenant.id, user.id));
   const sp = await searchParams;
 
   // RLS limits every read to this business.
@@ -269,6 +272,8 @@ export default async function DiaryPage({
           </Link>
         )}
       </div>
+
+      {notLinked && <NotLinkedNote />}
 
       {typeof sp.repeats === "string" && (
         <p className="mb-4 rounded-lg bg-muted px-3 py-2 text-sm">

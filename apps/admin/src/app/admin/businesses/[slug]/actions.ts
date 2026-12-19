@@ -60,13 +60,14 @@ export async function addMemberAction(slug: string, _prev: AddMemberState, formD
   }
 }
 
-// Puts you on the business as an owner, so you can open its dashboard to help.
+// Puts you on the business as an admin, so you can open its dashboard to
+// help. Not owner: that's the account holder's.
 export async function joinAction(slug: string): Promise<Result> {
   const b = await business(slug);
   if (!b.admin.email) return { error: "Your login has no email address." };
   try {
-    const result = await addMember(b.id, b.admin.email.toLowerCase(), "owner");
-    if (!result.alreadyMember) await logActivity(b.id, "team.added", `Platform admin ${b.admin.email} joined as Owner to help`);
+    const result = await addMember(b.id, b.admin.email.toLowerCase(), "admin");
+    if (!result.alreadyMember) await logActivity(b.id, "team.added", `Platform admin ${b.admin.email} joined as Admin to help`);
     refresh();
     return { ok: true };
   } catch (error) {

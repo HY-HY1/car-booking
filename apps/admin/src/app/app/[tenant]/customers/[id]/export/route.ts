@@ -10,7 +10,7 @@ export async function GET(
 ) {
   const { tenant: slug, id } = await params;
   const { tenant, can } = await requireTenant(slug);
-  if (!can("customers.delete")) return new Response("Your access level doesn't include exporting customer data.", { status: 403 });
+  if (!can("customers.bulk")) return new Response("Your access level doesn't include exporting customer data.", { status: 403 });
   if (!/^[0-9a-f-]{36}$/i.test(id)) return new Response("Not found", { status: 404 });
 
   const data = await exportCustomerData(tenant.id, id);

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Import customers" };
 
 export default async function ImportCustomersPage({ params }: PageProps<"/app/[tenant]/customers/import">) {
   const { tenant: slug } = await params;
-  await requireAccess(slug, "customers.delete");
+  await requireAccess(slug, "customers.bulk");
 
   return (
     <>

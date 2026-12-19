@@ -79,7 +79,7 @@ function BrandName({ name, logoUrl, darkLogoUrl }: { name: string; logoUrl: stri
 
 // Search across the top. On a phone it shares the row with the business name,
 // which is in the sidebar on anything wider. Search finds customers and
-// enquiries, so it's for the office and up.
+// enquiries, so it's for managers and up.
 async function TopBar({ params }: { params: Promise<{ tenant: string }> }) {
   const { tenant: slug } = await params;
   const { tenant, role, can } = await requireTenant(slug);

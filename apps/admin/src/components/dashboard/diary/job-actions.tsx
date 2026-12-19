@@ -73,7 +73,7 @@ export function JobActions({
   depositPaid: boolean;
   customer: string;
   action: (next: string, refundPence?: number, reason?: string) => Promise<{ error?: string; warning?: string }>;
-  // Technicians can't cancel or put back jobs; the server checks again.
+  // Employees can't cancel or put back jobs; the server checks again.
   canManage: boolean;
   // Set when this person can give the deposit back while cancelling.
   refund?: RefundOffer;

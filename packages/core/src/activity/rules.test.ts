@@ -13,10 +13,10 @@ describe("parseActivityArea", () => {
 });
 
 describe("who can read the activity log", () => {
-  it("is owners and managers only", () => {
+  it("is the owner and admins only", () => {
     expect(can("owner", "activity.view")).toBe(true);
-    expect(can("manager", "activity.view")).toBe(true);
-    expect(can("staff", "activity.view")).toBe(false);
-    expect(can("technician", "activity.view")).toBe(false);
+    expect(can("admin", "activity.view")).toBe(true);
+    expect(can("manager", "activity.view")).toBe(false);
+    expect(can("employee", "activity.view")).toBe(false);
   });
 });

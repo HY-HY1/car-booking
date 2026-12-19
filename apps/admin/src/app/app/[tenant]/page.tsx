@@ -15,7 +15,8 @@ import { NeedsAttention, TodaysJobs } from "@/components/dashboard/overview/toda
 import { SetupNudge } from "@/components/dashboard/setup-nudge";
 import { StatTile } from "@/components/dashboard/overview/stat-tile";
 import { buttonVariants } from "@/components/ui/button";
-import { requireTenant } from "@/lib/auth";
+import { getMyStaffId, requireTenant } from "@/lib/auth";
+import { NotLinkedNote } from "@/components/dashboard/not-linked-note";
 import { PAYMENT_SOURCE, PAYMENT_STATUS } from "@/lib/payment-labels";
 import { createClient } from "@/lib/supabase/server";
 import { appUrl } from "@/lib/urls";
@@ -31,7 +32,24 @@ export default async function OverviewPage({
   searchParams,
 }: PageProps<"/app/[tenant]">) {
   const { tenant: slug } = await params;
-  const { tenant, can } = await requireTenant(slug);
+  const { tenant, user, can } = await requireTenant(slug);
+
+  // Someone who sees only their own jobs gets just today's, not the
+  // business's figures.
+  if (!can("bookings.all")) {
+    const staffId = await getMyStaffId(tenant.id, user.id);
+    const mine = await getToday(tenant.id, { approvals: false, unpaid: false, leads: false }, { onlyStaff: staffId });
+    return (
+      <>
+        <PageHeader title="Overview" />
+        {!staffId && <NotLinkedNote />}
+        <div className="mb-8 grid max-w-2xl gap-4">
+          <TodaysJobs slug={slug} jobs={mine.jobs} timeZone={mine.timezone} />
+        </div>
+      </>
+    );
+  }
+
   const isOwner = can("money");
   const sp = await searchParams;
   const period = parsePeriod(sp.period);

@@ -35,7 +35,7 @@ export async function refundDepositAction(
 }
 
 // Approve or decline a booking that's waiting for approval: anyone who
-// manages bookings (not technicians).
+// manages bookings (manager and up).
 export async function approveBookingAction(slug: string, bookingId: string): Promise<{ message?: string }> {
   const { tenant, can } = await requireTenant(slug);
   if (!can("bookings.manage")) return { message: "Your access level doesn't include approving bookings." };
@@ -199,7 +199,8 @@ export async function refundPaymentAction(slug: string, bookingId: string, charg
   return {};
 }
 
-// For the team only. Technicians write these too: it's their job sheet.
+// For the team only. Employees write these too on their own jobs: it's
+// their job sheet. The database lets them update only the jobs given to them.
 export async function saveInternalNotesAction(slug: string, bookingId: string, notes: string): Promise<{ error?: string }> {
   const { tenant, can } = await requireTenant(slug);
   if (!can("diary.view")) return { error: "Your access level doesn't include this." };

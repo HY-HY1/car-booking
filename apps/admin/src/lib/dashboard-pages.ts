@@ -16,7 +16,7 @@ export type DashboardPage = {
 export const DASHBOARD_PAGES: DashboardPage[] = [
   { label: "Overview", href: "", keywords: "dashboard home stats income" },
   { label: "Diary", href: "/diary", keywords: "calendar schedule jobs time off" },
-  { label: "Bookings", href: "/bookings", keywords: "jobs deposits" },
+  { label: "Bookings", href: "/bookings", keywords: "jobs deposits", permission: "diary.view" },
   { label: "Leads", href: "/leads", keywords: "quotes enquiries", permission: "leads.view" },
   { label: "Pricing", href: "/pricing", keywords: "services prices packages extras", permission: "pricing.view" },
   { label: "Coverage area", href: "/coverage", keywords: "postcode travel radius", permission: "settings.view" },
@@ -24,7 +24,7 @@ export const DASHBOARD_PAGES: DashboardPage[] = [
   { label: "Customers", href: "/customers", keywords: "clients", permission: "customers.view" },
   { label: "Reviews", href: "/reviews", keywords: "google reviews rating stars reply", permission: "customers.view" },
   { label: "Add customer", href: "/customers/new", keywords: "new customer", permission: "customers.view" },
-  { label: "Import customers", href: "/customers/import", keywords: "csv spreadsheet upload", permission: "customers.delete" },
+  { label: "Import customers", href: "/customers/import", keywords: "csv spreadsheet upload", permission: "customers.bulk" },
   { label: "Campaigns", href: "/customers/campaigns", keywords: "marketing email newsletter send", permission: "settings.edit" },
   { label: "Discount codes", href: "/pricing/promos", keywords: "promo voucher discount offer", permission: "pricing.view" },
   { label: "Payments", href: "/payments", keywords: "income stripe refunds", permission: "money" },

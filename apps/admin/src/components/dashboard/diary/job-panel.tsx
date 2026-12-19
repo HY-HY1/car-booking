@@ -73,7 +73,7 @@ export function JobPanel({
   timeZone: string;
   closeHref: string;
   setStatus: (next: string, refundPence?: number) => Promise<{ error?: string; warning?: string }>;
-  // Approving, cancelling and putting back jobs (not technicians).
+  // Approving, cancelling and putting back jobs (not employees).
   canManage: boolean;
   // Something to know about this job's Google Calendar event.
   calendarNote?: string | null;
@@ -159,12 +159,17 @@ export function JobPanel({
         <Section title="Customer">
           {b.customer ? (
             <>
-              <Link
-                href={appUrl(`/${slug}/customers/${b.customer.id}`)}
-                className="w-fit font-medium underline-offset-4 hover:underline"
-              >
-                {b.customer.name}
-              </Link>
+              {/* Employees can't open the customer list. */}
+              {canManage ? (
+                <Link
+                  href={appUrl(`/${slug}/customers/${b.customer.id}`)}
+                  className="w-fit font-medium underline-offset-4 hover:underline"
+                >
+                  {b.customer.name}
+                </Link>
+              ) : (
+                <p className="font-medium">{b.customer.name}</p>
+              )}
               {b.customer.phone && (
                 <a href={`tel:${b.customer.phone}`} className="flex w-fit items-center gap-2 hover:underline">
                   <Phone className="size-3.5 text-muted-foreground" />

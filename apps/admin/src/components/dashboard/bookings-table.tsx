@@ -67,7 +67,8 @@ function paymentLine(b: BookingTableRow) {
   return deposit;
 }
 
-export function BookingsTable({ rows, slug }: { rows: BookingTableRow[]; slug: string }) {
+// canOpenCustomers: false for employees, who can't open the customer list.
+export function BookingsTable({ rows, slug, canOpenCustomers }: { rows: BookingTableRow[]; slug: string; canOpenCustomers: boolean }) {
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
@@ -113,7 +114,7 @@ export function BookingsTable({ rows, slug }: { rows: BookingTableRow[]; slug: s
                     </div>
                   </td>
                   <td className="px-4 py-3 font-medium">
-                    {b.customer ? (
+                    {b.customer && canOpenCustomers ? (
                       <Link
                         href={appUrl(`/${slug}/customers/${b.customer.id}`)}
                         onClick={(e) => e.stopPropagation()}
@@ -122,9 +123,9 @@ export function BookingsTable({ rows, slug }: { rows: BookingTableRow[]; slug: s
                         {b.customer.name}
                       </Link>
                     ) : (
-                      "—"
+                      (b.customer?.name ?? "—")
                     )}
-                    {b.customer && b.photos[0]?.count > 0 && (
+                    {b.customer && canOpenCustomers && b.photos[0]?.count > 0 && (
                       <Link
                         href={appUrl(`/${slug}/customers/${b.customer.id}#photos`)}
                         onClick={(e) => e.stopPropagation()}

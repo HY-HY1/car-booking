@@ -109,7 +109,7 @@ export function NewBusinessForm() {
               <span>Add placeholder services (a wash and a full valet) so the page isn&apos;t empty</span>
             </Checkbox>
             <Checkbox name="addMe" defaultChecked={state.values ? v.addMe === "on" : true}>
-              <span>Add me as an owner too, so I can open their dashboard</span>
+              <span>Add me as an admin too, so I can open their dashboard</span>
             </Checkbox>
           </div>
         </CardContent>

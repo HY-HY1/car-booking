@@ -5,7 +5,8 @@ import { paidByBooking } from "@leadgen/core/stripe/ledger";
 import { BookingsTable, type BookingTableRow } from "@/components/dashboard/bookings-table";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { buttonVariants } from "@/components/ui/button";
-import { requireTenant } from "@/lib/auth";
+import { getMyStaffId, requireTenant } from "@/lib/auth";
+import { NotLinkedNote } from "@/components/dashboard/not-linked-note";
 import { createClient } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
 import { appUrl } from "@/lib/urls";
@@ -21,7 +22,9 @@ export default async function BookingsPage({
   searchParams,
 }: PageProps<"/app/[tenant]/bookings">) {
   const { tenant: slug } = await params;
-  const { tenant, can } = await requireTenant(slug);
+  const { tenant, user, can } = await requireTenant(slug);
+  // Someone who sees only their own jobs, with no staff entry to have any.
+  const notLinked = !can("bookings.all") && !(await getMyStaffId(tenant.id, user.id));
   const sp = await searchParams;
   const view: View = sp.view === "past" || sp.view === "all" ? sp.view : "upcoming";
 
@@ -64,6 +67,8 @@ export default async function BookingsPage({
         )}
       </div>
 
+      {notLinked && <NotLinkedNote />}
+
       <nav className="mb-4 flex gap-1">
         {(Object.keys(VIEWS) as View[]).map((v) => (
           <Link
@@ -87,7 +92,7 @@ export default async function BookingsPage({
             : "No bookings to show."}
         </EmptyState>
       ) : (
-        <BookingsTable rows={bookings} slug={slug} />
+        <BookingsTable rows={bookings} slug={slug} canOpenCustomers={can("customers.view")} />
       )}
     </>
   );

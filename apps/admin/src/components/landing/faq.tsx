@@ -36,7 +36,7 @@ const QUESTIONS: [question: string, answer: string][] = [
     "Will it work with my calendar?",
     "Yes. It syncs both ways with Google Calendar, so jobs appear in your calendar and your own plans block out booking times.",
   ],
-  ["Can my staff use it?", "Yes. Each person gets their own login, with office, technician or manager access."],
+  ["Can my staff use it?", "Yes. Each person gets their own login, as an admin, a manager, or an employee who sees just their own jobs."],
   [
     "Can I cancel, and what happens to my data?",
     "Cancel any time; there's no contract. Your customer data is yours: export it whenever you like. Tools for customers' privacy requests are built in.",

@@ -8,7 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(_request: Request, { params }: RouteContext<"/app/[tenant]/customers/export">) {
   const { tenant: slug } = await params;
   const { tenant, can } = await requireTenant(slug);
-  if (!can("customers.delete")) return new Response("Your access level doesn't include exporting customers.", { status: 403 });
+  if (!can("customers.bulk")) return new Response("Your access level doesn't include exporting customers.", { status: 403 });
 
   const supabase = await createClient();
   const rows: (string | null)[][] = [];
