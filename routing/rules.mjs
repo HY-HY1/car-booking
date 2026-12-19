@@ -87,6 +87,10 @@ export function modeOf(vercelJson) {
 export function vercelConfig(env) {
   return {
     $schema: "https://openapi.vercel.sh/vercel.json",
+    // Functions run in Dublin, next to the database (Supabase eu-west-1).
+    // Vercel's default, Washington DC, put an Atlantic round trip on every
+    // query.
+    regions: ["dub1"],
     services: {
       admin: { root: "apps/admin", framework: "nextjs" },
       booking: { root: "apps/booking", framework: "nextjs" },

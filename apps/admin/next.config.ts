@@ -70,7 +70,13 @@ const nextConfig: NextConfig = {
   // Images are uploaded through server actions, shrunk in the browser first.
   // Vercel refuses any request over 4.5 MB whatever this says, so it's kept
   // under that here too, so a too-big upload fails locally the same way.
-  experimental: { serverActions: { bodySizeLimit: "4mb" } },
+  experimental: {
+    serverActions: { bodySizeLimit: "4mb" },
+    // A tab opened in the last 30 seconds comes back from the browser, with
+    // no placeholder and no trip to the server. Every action calls refresh(),
+    // which clears it, so your own changes still show straight away.
+    staleTimes: { dynamic: 30 },
+  },
   transpilePackages: ["@leadgen/core"],
   // Serve images as they are. On Vercel this app runs as one of two
   // services (vercel.json) and /_next/image 404s there, which broke every
