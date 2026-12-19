@@ -1266,7 +1266,7 @@ function Flow({ draft, ...props }: Props & { draft: Draft | null }) {
                           value={promoCode}
                           onChange={(e) => setPromoCode(e.target.value)}
                           autoComplete="off"
-                          className="h-10 min-w-0 flex-1 rounded-lg border px-3 font-mono uppercase"
+                          className="h-10 w-full min-w-0 flex-1 rounded-lg border px-3 font-mono uppercase"
                         />
                         <button
                           type="button"

@@ -47,7 +47,7 @@ export function PostcodeCheck({ quoteUrl, contactHref }: { quoteUrl: string; con
           autoCapitalize="characters"
           placeholder="Enter your postcode"
           maxLength={10}
-          className="h-12 min-w-0 flex-1 rounded-full border border-neutral-300 bg-surface px-5 text-base uppercase outline-none placeholder:normal-case placeholder:text-neutral-400 focus-visible:border-neutral-500 focus-visible:ring-3 focus-visible:ring-neutral-300/60"
+          className="h-12 w-full min-w-0 flex-1 rounded-full border border-neutral-300 bg-surface px-5 text-base uppercase outline-none placeholder:normal-case placeholder:text-neutral-400 focus-visible:border-neutral-500 focus-visible:ring-3 focus-visible:ring-neutral-300/60"
         />
         <button
           type="submit"

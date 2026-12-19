@@ -51,8 +51,11 @@ export async function Coverage({
 
   return (
     <section id="area" aria-labelledby="area-title" className="scroll-mt-4 border-t py-14 sm:py-20">
-      <div className={cn(container, "grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-14")}>
-        <div className="grid content-start gap-5">
+      {/* grid-cols-1 (a 0-minimum track) and min-w-0 keep the column at the
+          screen's width on narrow phones instead of growing to fit its widest
+          child. */}
+      <div className={cn(container, "grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-center lg:gap-14")}>
+        <div className="grid min-w-0 grid-cols-1 content-start gap-5">
           <div className="grid gap-3">
             <h2 id="area-title" className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
               Do we cover your postcode?
