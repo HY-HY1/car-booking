@@ -1,5 +1,6 @@
 import "server-only";
 import { GOOGLE_SCOPES, type EventBody, type GoogleEvent } from "./event";
+import { parseGoogleError } from "./google-errors";
 
 // Google's OAuth and Calendar REST APIs, called with fetch: the official
 // client library is far bigger than the handful of calls needed here.
@@ -19,6 +20,8 @@ export class GoogleError extends Error {
     readonly status: number,
     // Google's own code, e.g. "invalid_grant" when access has been removed.
     readonly reason: string | null = null,
+    // The quota that was hit, if it was one ("0": no allowance at all).
+    readonly quotaLimit: string | null = null,
   ) {
     super(message);
   }
@@ -55,14 +58,8 @@ export function consentUrl(opts: { redirectUri: string; state: string; loginHint
 }
 
 async function failure(res: Response, what: string) {
-  const body = (await res.json().catch(() => null)) as {
-    error?: string | { message?: string; errors?: { reason?: string }[] };
-    error_description?: string;
-  } | null;
-  const err = body?.error;
-  const reason = typeof err === "string" ? err : (err?.errors?.[0]?.reason ?? null);
-  const message = typeof err === "string" ? (body?.error_description ?? err) : (err?.message ?? res.statusText);
-  return new GoogleError(`${what}: ${message}`, res.status, reason);
+  const { message, reason, quotaLimit } = parseGoogleError(await res.json().catch(() => null), res.statusText);
+  return new GoogleError(`${what}: ${message}`, res.status, reason, quotaLimit);
 }
 
 async function tokenRequest(params: Record<string, string>, what: string) {

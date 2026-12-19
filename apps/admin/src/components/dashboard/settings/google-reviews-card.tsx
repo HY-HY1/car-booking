@@ -36,7 +36,8 @@ export type ReviewsCardProps = {
 };
 
 const OUTCOMES: Record<string, Outcome> = {
-  connected: { text: "Connected. Your reviews are coming in now.", good: true },
+  // Nothing has been read yet: the business still has to be picked.
+  connected: { text: "Connected to Google. Pick your business below to bring its reviews in.", good: true },
   denied: { text: "Google wasn't given access, so nothing was connected." },
   scope: { text: "Google needs access to manage your Business Profile. Connect again and leave the box ticked." },
   expired: { text: "That took too long or was started somewhere else. Try connecting again." },
@@ -109,7 +110,10 @@ export function GoogleReviewsCard(props: ReviewsCardProps) {
         <div className="grid gap-3">
           {connection.lastError && <p className="text-destructive">{connection.lastError}</p>}
           {props.locations === null ? (
-            <p className="text-muted-foreground">Couldn&apos;t load your businesses from Google just now. Reload to try again.</p>
+            // The reason, when Google gave one, is the line above.
+            !connection.lastError && (
+              <p className="text-muted-foreground">Couldn&apos;t load your businesses from Google just now. Reload to try again.</p>
+            )
           ) : props.locations.length === 0 ? (
             <p>
               {connection.email ?? "This Google account"} doesn&apos;t manage any business profiles. Connect the account that does.

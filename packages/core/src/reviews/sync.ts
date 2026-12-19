@@ -36,7 +36,14 @@ function explain(error: unknown) {
   if (error instanceof GoogleError && error.status === 403) {
     return "Google refused: this platform isn't approved for Business Profile access yet, or this account doesn't manage the profile.";
   }
-  if (error instanceof GoogleError && error.status === 429) return "Google is limiting requests just now. It'll try again later.";
+  if (error instanceof GoogleError && error.status === 429) {
+    // A limit of 0 isn't a busy moment: Google hasn't approved the
+    // platform's project for the Business Profile APIs yet.
+    if (error.quotaLimit === "0") {
+      return "Google hasn't approved this platform for Business Profile access yet, so your businesses and reviews can't be read. This sorts itself out once Google approves it; there's nothing to change here.";
+    }
+    return "Google is limiting requests just now. It'll try again later.";
+  }
   return short(error);
 }
 
@@ -198,6 +205,13 @@ export async function listLocationOptions(tenantId: string): Promise<LocationOpt
   if (!conn || conn.status !== "active") return null;
   try {
     const options = await locationsOf(await tokenFor(db, tenantId, conn));
+    // Whatever stopped the last try (Google not approved yet, say) is over.
+    const cleared = await db
+      .from("google_business_connections")
+      .update({ last_error: null })
+      .eq("tenant_id", tenantId)
+      .not("last_error", "is", null);
+    if (cleared.error) console.error("[reviews] clearing the last error failed", cleared.error);
     return options.map(({ location: _location, ...o }) => o);
   } catch (error) {
     if (!(error instanceof NeedsReconnect)) {
