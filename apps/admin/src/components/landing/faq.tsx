@@ -10,7 +10,11 @@ import { Section } from "./site-ui";
 const QUESTIONS: [question: string, answer: string][] = [
   [
     "What does it cost?",
-    `${PRICE.monthly} a month after a ${PRICE.trialDays}-day free trial. No contract, no booking fees, and we never take a cut of your deposits.`,
+    `${PRICE.monthly} a month after a ${PRICE.trialDays}-day free trial. ${PRICE.vat}. No contract, no booking fees, and we never take a cut of your deposits.`,
+  ],
+  [
+    "Can you help me set up?",
+    "Yes. You can sign up and follow the setup steps yourself, or we can go through them with you on a call. Send us a message to arrange one.",
   ],
   [
     "Do I need a website?",
@@ -18,11 +22,11 @@ const QUESTIONS: [question: string, answer: string][] = [
   ],
   [
     "Can it run on my own web address?",
-    "Yes. Your booking page can live at book.yourbusiness.com, or on a free address we give you until you're ready.",
+    "Yes. Your booking page can live at book.yourbusiness.co.uk, or on a free address we give you until you're ready.",
   ],
   [
     "How does it work out the price?",
-    "You set the price of each service for each size of car, plus any extras. Customers can add photos, and the quote allows for a car that needs more work. If it can't tell, it flags the booking for you to check.",
+    "You set the price of each service for each size of car, plus any extras, and customers see the total as they book. They can add photos too, so you can see the car before the day.",
   ],
   [
     "Where do deposits go?",

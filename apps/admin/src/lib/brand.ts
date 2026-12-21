@@ -4,13 +4,17 @@
 // demo videos in lib/demos.ts. No personal email on the public site: the
 // contact form sends to CONTACT_EMAIL (contact/actions.ts).
 
-export { PRODUCT_NAME } from "@leadgen/core/brand";
+import { PRODUCT_NAME } from "@leadgen/core/brand";
+
+export { PRODUCT_NAME };
 
 // The one plan. Keep in step with the Stripe price new businesses subscribe
 // to (STRIPE_SUBSCRIPTION_PRICE_ID).
-export const PRICE = { monthly: "£49", yearlyPounds: 49 * 12, trialDays: 14 };
+//
+// We are not VAT registered (2026-12-21), so the price shown is the whole
+// price. On registering, change `vat` to say whether VAT is included.
+export const PRICE = { monthly: "£49", yearlyPounds: 49 * 12, trialDays: 14, vat: "No VAT to add" };
 
-// The name the public site and sign-up page show. A stand-in until the
-// product's new brand is chosen (2026-11-16); the dashboard and emails still
-// use PRODUCT_NAME. Swap this one line when the real name lands.
-export const SITE_NAME = "ASCND";
+// The name the public site and sign-up page show: the same one the dashboard
+// and emails use, so nobody signs up to one name and hears from another.
+export const SITE_NAME = PRODUCT_NAME;

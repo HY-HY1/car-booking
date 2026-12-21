@@ -1,4 +1,5 @@
 import { formatPence, SIZE_CLASSES, type ConditionTier, type Service, type SizeClass } from "./config";
+import { PHOTO_PRICING } from "./photo-pricing";
 import type { PricingSettings } from "./pricing";
 
 // What a service's own page shows about its price, from the same settings
@@ -61,7 +62,13 @@ export function priceNotes(
   settings: Pick<PricingSettings, "offers_mobile" | "mobile_surcharge_pence" | "travel_fee" | "min_price_pence" | "condition_tiers">,
 ): string[] {
   const notes: string[] = [];
-  if (settings.condition_tiers.length) notes.push("Your exact price depends on the car's condition, worked out from a couple of photos when you book.");
+  if (settings.condition_tiers.length) {
+    notes.push(
+      PHOTO_PRICING
+        ? "Your exact price depends on the car's condition, worked out from a couple of photos when you book."
+        : "Your exact price depends on the car's condition, and is confirmed when we see it.",
+    );
+  }
   if (settings.offers_mobile && settings.mobile_surcharge_pence) {
     notes.push(`Jobs at your address have a ${formatPence(settings.mobile_surcharge_pence)} call-out charge.`);
   }

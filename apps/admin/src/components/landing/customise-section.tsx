@@ -12,7 +12,7 @@ const ITEMS: Item[] = [
   {
     icon: PoundSterling,
     title: "Your services and prices",
-    text: "Every service, extra and price is yours to set, with prices that change with the car's size and condition.",
+    text: "Every service, extra and price is yours to set, with prices that change with the size of the car.",
   },
   {
     icon: Wallet,

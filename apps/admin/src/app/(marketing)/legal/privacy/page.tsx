@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PLATFORM, SUBPROCESSORS } from "@leadgen/core/privacy/platform";
+import { marketingUrl } from "@/lib/urls";
 
 export const metadata: Metadata = { title: "Privacy Policy" };
 
@@ -8,7 +9,17 @@ export const metadata: Metadata = { title: "Privacy Policy" };
 // and each business's own privacy notice. Template wording: have a solicitor
 // review it before launch (see info/gdpr.md).
 export default function PrivacyPolicyPage() {
-  const contact = PLATFORM.privacyEmail ?? "the contact details in your welcome email";
+  const { privacyEmail, address, companyNumber, icoRegistration } = PLATFORM;
+  // Until a privacy email is set, the contact form is the way to reach us.
+  const contact = privacyEmail ? (
+    <>
+      at <a href={`mailto:${privacyEmail}`} className="underline">{privacyEmail}</a>
+    </>
+  ) : (
+    <>
+      through <a href={marketingUrl("/contact")} className="underline">our contact form</a>
+    </>
+  );
   return (
     <>
       <h1>Privacy Policy</h1>
@@ -16,6 +27,13 @@ export default function PrivacyPolicyPage() {
         This policy is about the personal data {PLATFORM.name} (&ldquo;we&rdquo;) holds about the people who
         sign up for and use our booking platform: business owners and their staff. We are the
         controller of that data.
+      </p>
+      <p>
+        We are {PLATFORM.name}
+        {companyNumber && <>, company number {companyNumber}</>}
+        {address && <>, {address}</>}
+        {icoRegistration && <>, ICO registration {icoRegistration}</>}. For anything about your data, contact us{" "}
+        {contact}.
       </p>
       <p>
         If you are a customer of one of our businesses, they are the controller of your data and we only
@@ -67,7 +85,7 @@ export default function PrivacyPolicyPage() {
       <h2>Your rights</h2>
       <p>
         You can ask us for a copy of your data, to correct or delete it, to restrict or object to how we
-        use it, or to receive it in a portable format. Contact {contact}. We&apos;ll reply within one month.
+        use it, or to receive it in a portable format. Contact us {contact}. We&apos;ll reply within one month.
         You can also complain to the Information Commissioner&apos;s Office at{" "}
         <a href="https://ico.org.uk/make-a-complaint/" className="underline">ico.org.uk</a>.
       </p>

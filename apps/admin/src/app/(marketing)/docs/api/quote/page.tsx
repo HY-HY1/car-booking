@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PHOTO_PRICING } from "@leadgen/core/booking/photo-pricing";
 import { CodeBlock } from "@/components/docs/code-block";
 import { Callout, DocTitle, Endpoint, FieldTable, ParamTable, Statuses } from "@/components/docs/docs-kit";
 import { jobParams } from "@/components/docs/job-params";
@@ -80,8 +81,13 @@ export default function QuoteReference() {
       />
       <Callout>
         <p>
-          On the booking form, customers can send photos so the business&apos;s condition levels can be applied up
-          front. The API can&apos;t take photos, so its quote is the price for a car in normal condition. When the
+          {PHOTO_PRICING && (
+            <>
+              On the booking form, customers can send photos so the business&apos;s condition levels can be applied up
+              front. The API can&apos;t take photos.{" "}
+            </>
+          )}
+          The quote is the price for a car in normal condition. When the
           business uses condition levels, <code>needsInspection</code> is true and the final price may be higher if the
           car needs more work. Show it as a guide, such as &quot;from £120&quot;.
         </p>

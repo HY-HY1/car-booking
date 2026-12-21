@@ -1,5 +1,6 @@
 import { Globe, LayoutDashboard, Link2, Lock, Palette, type LucideIcon } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import bookingFlow from "./booking-flow.webp";
 import dashboardBookings from "./dashboard-bookings.webp";
 import { BrowserFrame, Ctas, Section, Slot } from "./site-ui";
@@ -8,13 +9,13 @@ import { BrowserFrame, Ctas, Section, Slot } from "./site-ui";
 // on the booking page, then how the business gets set up on it. Some images
 // are still to come: each Slot marks where one goes.
 
-// ASCND's live booking page, where the screenshot was taken.
-const BOOKING_PAGE = "book.ascnddetailing.co.uk/quote";
+// An example address for the screenshots, not a real business's.
+const BOOKING_PAGE = "book.yourbusiness.co.uk";
 
 const FLOW = [
   ["Arrives on your booking page", "From your website, Google profile, ads or socials, at any hour of the day."],
-  ["Gets an accurate price", "The car's size, the extras and its condition set the price. No guessing over text."],
-  ["Is qualified automatically", "Only customers inside your service area, with the details you need, can go on to book."],
+  ["Gets a price straight away", "The service, the car's size and the extras set the price. No guessing over text."],
+  ["Is checked automatically", "Only customers inside your service area, with the details you need, can go on to book."],
   ["Picks a time that fits", "Only slots that fit your hours, your other jobs and the drive between them."],
   ["Pays a deposit to confirm", "By card, straight into your Stripe account. The job lands in your diary."],
 ] as const;
@@ -24,8 +25,8 @@ export function CustomerFlow() {
     <Section
       id="how"
       eyebrow="How it works · Your customers"
-      title="Customer Lead Qualification Flow"
-      intro="Every enquiry is priced, qualified and booked before it reaches you."
+      title="What your customers see"
+      intro="Every enquiry is priced, checked and booked before it reaches you."
       center
     >
       <ol className="relative grid gap-4 lg:grid-cols-5">
@@ -78,10 +79,10 @@ const SETUP: SetupItem[] = [
     icon: Globe,
     title: "Hosted on your domain",
     text: "Your booking page lives on your own web address. We run the hosting, security and updates, so there's nothing for you to look after.",
-    callout: <AddressBar sub="book" name="yourbusiness" tld="com" />,
+    callout: <AddressBar sub="book" name="yourbusiness" tld="co.uk" />,
     image: "Image: the booking page on the business's own web address",
     shot: (
-      <BrowserFrame address={BOOKING_PAGE.replace("/quote", "")} secure className={`mt-auto ${SHOT_FADE}`}>
+      <BrowserFrame address={BOOKING_PAGE} secure className={`mt-auto ${SHOT_FADE}`}>
         <div className="relative aspect-9/4">
           <Image
             src={bookingFlow}
@@ -98,10 +99,9 @@ const SETUP: SetupItem[] = [
   {
     icon: LayoutDashboard,
     title: "Your admin dashboard",
-    text: "Every booking, lead, customer and payment in one place, on desktop or phone. Plan the day, move jobs in the diary and give staff their own logins.",
-    callout: <AddressBar sub="yourbusiness" name="ascnd" tld="com" />,
+    text: "Every booking, enquiry, customer and payment in one place, on desktop or phone. Plan the day, move jobs in the diary and give staff their own logins.",
     shot: (
-      <BrowserFrame address="yourbusiness.ascnd.com" secure className={`mt-auto ${SHOT_FADE}`}>
+      <BrowserFrame address="Dashboard" className={`mt-auto ${SHOT_FADE}`}>
         <div className="relative aspect-9/4">
           {/* The real dashboard, filled with demo bookings (made-up customers). */}
           <Image
@@ -148,8 +148,17 @@ export function Implementation() {
     <Section
       id="implementation"
       eyebrow="How it works · Your business"
-      title="Software Implementation"
-      intro="We set it up for you: your booking page, on your domain, in your brand, connected to the site you already have."
+      title="What you get"
+      intro={
+        <>
+          Sign up in minutes: your booking page, in your brand, linked from the site you already have, and on your own web
+          address when you&apos;re ready. Or{" "}
+          <Link href="/contact?topic=setup" className="font-medium text-(--fg) underline underline-offset-4 hover:text-(--accent)">
+            we&apos;ll set it up with you on a call
+          </Link>
+          .
+        </>
+      }
       center
     >
       <ul className="grid gap-4 md:grid-cols-2">

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, X } from "lucide-react";
 import { formatDuration, formatPence, type ConditionTier } from "@leadgen/core/booking/config";
+import { PHOTO_PRICING } from "@leadgen/core/booking/photo-pricing";
 import type { SaveState } from "@/app/app/[tenant]/pricing/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -193,11 +194,23 @@ export function RulesForm({ rules, action, readOnly }: { rules: PricingRules; ac
           <fieldset className="grid gap-2">
             <legend className="mb-1 text-sm font-medium">Condition levels</legend>
             <p className="mb-2 text-sm text-muted-foreground">
-              Customers aren&apos;t asked: the photos they add while booking are checked against these levels, so
-              describe what each one looks like, as &ldquo;Label: description&rdquo;. The uplift is added to the
-              service and size price (not extras), rounded to the pound. Without photos, or if they don&apos;t show
-              enough, the job is booked with no uplift and marked for you to check the car. With no levels, photos
-              aren&apos;t checked.
+              {PHOTO_PRICING ? (
+                <>
+                  Customers aren&apos;t asked: the photos they add while booking are checked against these levels, so
+                  describe what each one looks like, as &ldquo;Label: description&rdquo;. The uplift is added to the
+                  service and size price (not extras), rounded to the pound. Without photos, or if they don&apos;t show
+                  enough, the job is booked with no uplift and marked for you to check the car. With no levels, photos
+                  aren&apos;t checked.
+                </>
+              ) : (
+                <>
+                  Charge more for a car in a worse state. Customers see these on each service&apos;s page but don&apos;t
+                  pick one: online bookings have no uplift and are marked for you to confirm the price when you see the
+                  car. You pick the level when you add a booking yourself. Write each as &ldquo;Label:
+                  description&rdquo;. The uplift is added to the service and size price (not extras), rounded to the
+                  pound.
+                </>
+              )}
             </p>
             {tiers.length > 0 && (
               <div className="overflow-x-auto rounded-lg border">

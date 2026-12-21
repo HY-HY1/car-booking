@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { PHOTO_PRICING } from "@leadgen/core/booking/photo-pricing";
 import { DEFAULT_POLICY, policyLines, type CancellationPolicy } from "@leadgen/core/settings/policy";
 import { OPTIONAL_QUESTIONS, QUESTION_KEYS, type Questions } from "@leadgen/core/settings/questions";
 import { NumberInput } from "@/components/ui/number-input";
@@ -60,7 +61,11 @@ export function AskingForm({
               name="photos_required"
               checked={photos}
               onChange={(e) => setPhotos(e.target.checked)}
-              description="Without photos the car's condition can't be priced from them, so you confirm the price when you see it."
+              description={
+                PHOTO_PRICING
+                  ? "Without photos the car's condition can't be priced from them, so you confirm the price when you see it."
+                  : "So you can see what the job needs before the day."
+              }
             >
               Customers must add photos of the car
             </Switch>

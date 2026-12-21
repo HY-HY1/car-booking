@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PHOTO_PRICING } from "@leadgen/core/booking/photo-pricing";
 import { MIN_ONLINE_HOLD_MINUTES } from "@leadgen/core/stripe/rules";
 import { Callout, DocTitle, Place, SimpleTable } from "@/components/docs/docs-kit";
 import { docsUrl } from "@/lib/urls";
@@ -48,7 +49,7 @@ export default function BookingFlow() {
           ["Service", "Picks a package. Skipped if they came from a service's own page."],
           [
             "Your car",
-            "Picks the make and model, and the size is suggested from it (they can change it). Adds photos if they like. If you price by condition, the photos are checked when they continue, and the price includes the car's condition.",
+            `Picks the make and model, and the size is suggested from it (they can change it). Adds photos if they like${PHOTO_PRICING ? ". If you price by condition, the photos are checked when they continue, and the price includes the car's condition." : ", for you to look at before the day."}`,
           ],
           [
             "Extras and options",
@@ -72,8 +73,8 @@ export default function BookingFlow() {
 
       <h3>Prices are worked out for them, not by them</h3>
       <p>
-        Every price comes from your own rules: base price, vehicle size, condition, extras, call-out fee and minimum
-        charge. The form only shows the result, and the same sum runs again on the server when they book, so the price
+        Every price comes from your own rules: base price, vehicle size, {PHOTO_PRICING && "condition, "}extras, call-out fee and
+        minimum charge. The form only shows the result, and the same sum runs again on the server when they book, so the price
         can&apos;t be changed in the browser. See <Link href={docsUrl("/pricing")}>Services and pricing</Link>.
       </p>
 
@@ -154,6 +155,15 @@ export default function BookingFlow() {
         just shows the booking and how to reach you.
       </p>
 
+      {PHOTO_PRICING && <PhotoPricing />}
+    </>
+  );
+}
+
+// How the photo check works. Hidden while photo pricing is off.
+function PhotoPricing() {
+  return (
+    <>
       <h2 id="photos">How photos set the condition</h2>
       <p>
         If you price by condition, customers aren&apos;t asked what state their car is in. When they continue past{" "}

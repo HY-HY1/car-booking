@@ -41,7 +41,7 @@ export async function Coverage({
         <>
           {" "}
           <a href={contactHref} className="font-medium text-neutral-900 underline underline-offset-4">
-            Ask us
+            Get in touch
           </a>
           .
         </>

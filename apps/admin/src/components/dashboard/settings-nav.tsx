@@ -32,7 +32,7 @@ const GROUPS: { title: string; items: Item[] }[] = [
         description: "Who changed what in your dashboard, newest first.",
         permission: "activity.view",
       },
-      { path: "/billing", label: "Billing", description: "Your plan for using this software.", permission: "billing" },
+      { path: "/billing", label: "Billing", description: "Your plan, and what you pay us for it.", permission: "billing" },
     ],
   },
   {

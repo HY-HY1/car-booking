@@ -189,11 +189,11 @@ export async function SiteFooter({ tenant, bottomBar = false }: { tenant: Tenant
                 Services
               </Link>
               <Link href={pageUrl(tenant, "/quote")} className="text-neutral-600 hover:text-neutral-950">
-                Check prices and book
+                Book now
               </Link>
               {tenant.branding.extras.enquiries.show && (
                 <Link href={pageUrl(tenant, "/contact")} className="text-neutral-600 hover:text-neutral-950">
-                  Ask about a job
+                  Send an enquiry
                 </Link>
               )}
               {tenant.branding.faqs.length > 0 && (

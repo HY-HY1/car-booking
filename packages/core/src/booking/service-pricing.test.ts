@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { SUBPROCESSORS } from "../privacy/platform";
+import { PHOTO_PRICING } from "./photo-pricing";
 import { conditionLines, durationRange, oneSizeFitsAll, priceNotes, sizeRows } from "./service-pricing";
 
 const service = {
@@ -47,5 +49,19 @@ describe("a service's own page: prices", () => {
       "Travel is free within 5 miles, then £0.50 a mile.",
       "Minimum charge £30.",
     ]);
+  });
+
+  it("only says photos set the price while photo pricing is on", () => {
+    const [note] = priceNotes({
+      offers_mobile: false,
+      mobile_surcharge_pence: 0,
+      travel_fee: null,
+      min_price_pence: 0,
+      condition_tiers: [{ key: "heavy", label: "Heavy: pet hair", multiplier: 1.25, extra_mins: 30, needs_inspection: false }],
+    });
+    expect(note).toContain("depends on the car's condition");
+    expect(note.includes("photos")).toBe(PHOTO_PRICING);
+    // Nobody is told photos go to Anthropic unless they do.
+    expect(SUBPROCESSORS.some((s) => s.name === "Anthropic")).toBe(PHOTO_PRICING);
   });
 });

@@ -62,7 +62,7 @@ const ENV: { title: string; vars: [name: string, required: boolean, does: string
       ["META_APP_ID", false, "Facebook and Instagram lead forms"],
       ["META_APP_SECRET", false, "Facebook and Instagram lead forms"],
       ["META_WEBHOOK_VERIFY_TOKEN", false, "Facebook and Instagram lead forms"],
-      ["ANTHROPIC_API_KEY", false, "Reading a car's condition from photos"],
+      ["ANTHROPIC_API_KEY", false, "Reading a car's condition from photos (switched off in booking/photo-pricing.ts)"],
     ],
   },
   {

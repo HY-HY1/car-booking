@@ -46,6 +46,7 @@ import {
   type Coords,
 } from "./geo";
 import { conditionCheck } from "./condition";
+import { PHOTO_PRICING } from "./photo-pricing";
 import { getQuote, QuoteError, type ExtraCarInput, type Quote } from "./pricing";
 import { findPromo } from "./promo";
 import { applyPromo } from "./promo-rules";
@@ -249,7 +250,8 @@ export type HoldRequest = z.input<typeof holdRequestSchema>;
 // ---------------------------------------------------------------- get_quote
 
 // The condition level comes from the photo check the booking form sent back
-// (assess.ts), read from the stored row so the browser can't choose it.
+// (assess.ts), read from the stored row so the browser can't choose it. With
+// photo pricing off there's no level, and none is recorded.
 async function quoteFor(tenantId: string, config: BookingConfig, req: z.output<typeof quoteRequestSchema>, travelMiles?: number | null) {
   const service = config.services.find((s) => s.id === req.serviceId);
   if (!service) return fail("unknown_service", "That service isn't available.");
@@ -266,8 +268,8 @@ async function quoteFor(tenantId: string, config: BookingConfig, req: z.output<t
     if (!s) return fail("unknown_service", "One of the services isn't available any more.");
     extraCars.push({ service: s, sizeClass: car.sizeClass, addOnIds: car.addOnIds });
   }
-  const assessment = req.assessmentId ? await loadAssessment(tenantId, req.assessmentId) : null;
-  const condition = conditionCheck(config.settings.condition_tiers, assessment);
+  const assessment = PHOTO_PRICING && req.assessmentId ? await loadAssessment(tenantId, req.assessmentId) : null;
+  const condition = PHOTO_PRICING ? conditionCheck(config.settings.condition_tiers, assessment) : null;
   try {
     const quote = getQuote({
       service,

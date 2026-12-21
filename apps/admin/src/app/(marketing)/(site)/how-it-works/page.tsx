@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { ClosingCta, Ctas, PageHero, Section, Slot } from "@/components/landing/site-ui";
 import { SITE_NAME } from "@/lib/brand";
+import { SHOW_PLACEHOLDERS } from "@/lib/proof";
 
 // How it works, in depth. Bare bones while the site is rebuilt: each section
 // is a title and a marked slot for its content. The home page has the short
@@ -12,6 +14,8 @@ export const metadata: Metadata = {
 };
 
 export default function HowItWorksPage() {
+  // Unfinished: only seen in development until the slots below are filled.
+  if (!SHOW_PLACEHOLDERS) redirect("/#how");
   return (
     <>
       <PageHero

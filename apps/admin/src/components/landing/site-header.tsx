@@ -6,16 +6,19 @@ import logo from "./site-logo-light.png";
 import { appUrl } from "@/lib/urls";
 import { NavLink } from "./nav-link";
 
-// Only the pages someone deciding whether to sign up needs. About, Contact,
-// Docs and the legal pages live in the footer.
+// Only what someone deciding whether to sign up needs. Contact, Docs and the
+// legal pages live in the footer. These go to the home page's sections while
+// their own pages are unfinished (they redirect here in production); point
+// them back at /features, /how-it-works and /pricing as each one is written,
+// and put About back in the footer.
 export const NAV = [
-  ["Features", "/features"],
-  ["How it works", "/how-it-works"],
-  ["Pricing", "/pricing"],
+  ["Features", "/#features"],
+  ["How it works", "/#how"],
+  ["Pricing", "/#pricing"],
 ] as const;
 
 // The ASCND logo, standing in until the new brand has its own mark. Swap
-// site-logo.png (and SITE_NAME in lib/brand.ts) when it does.
+// site-logo-light.png (and PRODUCT_NAME in @leadgen/core/brand) when it does.
 export function Logo({ className = "h-6" }: { className?: string }) {
   return <Image src={logo} alt={SITE_NAME} sizes="12rem" priority className={`w-auto ${className}`} />;
 }

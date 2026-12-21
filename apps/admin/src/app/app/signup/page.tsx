@@ -54,7 +54,7 @@ export default function SignUpPage() {
               Turn every enquiry into a <span className="text-(--accent)">booked, paid job.</span>
             </h1>
             <p className="max-w-sm text-lg text-pretty text-(--muted)">
-              A booking page and an Instant quote button for your detailing business, set up in about two minutes.
+              A booking page and an Instant quote button for your detailing business. Sign up in about two minutes.
             </p>
           </div>
           {/* Left out on short screens, so the plan card stays in view. */}
@@ -135,7 +135,7 @@ function PlanCard() {
         ))}
       </dl>
       <p className="mt-4 border-t border-(--line) pt-4 text-xs text-(--muted)">
-        Your card is checked, not charged. Payments are handled by Stripe.
+        {PRICE.vat}. Your card is checked, not charged. Payments are handled by Stripe.
       </p>
     </div>
   );

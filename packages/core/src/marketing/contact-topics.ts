@@ -4,6 +4,7 @@
 export const CONTACT_TOPICS = {
   question: "A question",
   demo: "A live demo",
+  setup: "Help setting up",
   website: "A website built for me",
   other: "Something else",
 } as const;

@@ -1,12 +1,12 @@
-import { CalendarDays, Camera, CreditCard, Inbox, Mail, Route, Users, type LucideIcon } from "lucide-react";
+import { Calculator, CalendarDays, CreditCard, Inbox, Mail, Route, Users, type LucideIcon } from "lucide-react";
 import Image, { type StaticImageData } from "next/image";
 import featureDeposit from "./feature-deposit.webp";
 import featureQuote from "./feature-quote.webp";
 import { Section } from "./site-ui";
 
 // The home page's feature highlights: the main tools only, as a bento grid.
-// The full list lives on /features. What the "how it works" sections already
-// cover (domain, branding, qualification steps) isn't repeated here.
+// What the "how it works" sections already cover (domain, branding, how a
+// customer books) isn't repeated here.
 //
 // Layout (lg, six columns): the two headline features side by side with a
 // screenshot each, then three text-only cards per row, route scheduling
@@ -24,9 +24,9 @@ type Feature = {
 
 const FEATURES: Feature[] = [
   {
-    icon: Camera,
-    title: "Instant, accurate quotes",
-    text: "Prices set by the car's size, the extras and its condition. Customers add photos, and a car that needs more work is priced for it before you arrive.",
+    icon: Calculator,
+    title: "Instant quotes",
+    text: "Prices set by the service, the car's size and the extras. Customers can add photos, so you know what you're turning up to.",
     shot: {
       src: featureQuote,
       alt: "A booking page in dark mode: a BMW X5 picked as a large car, and two extras ticked with their prices",
@@ -57,7 +57,7 @@ const FEATURES: Feature[] = [
   },
   {
     icon: Inbox,
-    title: "Every lead in one place",
+    title: "Every enquiry in one place",
     text: "Enquiries from your booking page and Facebook and Instagram lead forms, tracked until they book.",
     span: "lg:col-span-2",
   },
@@ -82,7 +82,6 @@ export function FeaturesSection() {
       eyebrow="Features"
       title="Everything between the enquiry and the payment"
       intro="The tools that do the admin, so you can get on with the car in front of you."
-      link={["See every feature", "/features"]}
       center
     >
       <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">

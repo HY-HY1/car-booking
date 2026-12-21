@@ -7,28 +7,18 @@ import { CustomiseSection } from "@/components/landing/customise-section";
 import { Faq } from "@/components/landing/faq";
 import { FeaturesSection } from "@/components/landing/features-section";
 import { CustomerFlow, Implementation } from "@/components/landing/how-it-works-sections";
-import { RotatingWord } from "@/components/landing/rotating-word";
 import { BrowserFrame, ClosingCta, Ctas, Section } from "@/components/landing/site-ui";
 import { PRICE, SITE_NAME } from "@/lib/brand";
 import { STATS, STATS_SOURCE } from "@/lib/proof";
 
-// The public landing page, stripped back to its bones to be rebuilt: each
-// section is a title, a line, a call to action and a marked slot for what
-// goes there next. Layout, header and footer: ./layout.tsx.
+// The public landing page. Layout, header and footer: ./layout.tsx.
 
 export const metadata: Metadata = {
-  title: { absolute: `${SITE_NAME}: booking software for mobile detailers and valeters` },
-  description: `Instant quotes, online bookings and deposits for mobile car detailers and valeters, on your own booking page. ${PRICE.monthly} a month after a ${PRICE.trialDays}-day free trial.`,
+  title: { absolute: `${SITE_NAME}: booking software for detailers and valeters` },
+  description: `Instant quotes, online bookings and deposits on your own booking page. For detailers and valeters, mobile or unit-based. ${PRICE.monthly} a month after a ${PRICE.trialDays}-day free trial.`,
 };
 
-// Who the headline is for, in turn: "Booking Infrastructure for Detailers."
-const AUDIENCES = [
-  { text: "Detailers", ms: 4000 },
-  { text: "Valeters", ms: 4000 },
-  { text: "Car Washes", ms: 3000 },
-] as const;
-
-const TERMS =`${PRICE.trialDays} days free, then ${PRICE.monthly} a month. No contract.`;
+const TERMS = `${PRICE.trialDays} days free, then ${PRICE.monthly} a month. No contract.`;
 
 export default function Home() {
   return (
@@ -41,28 +31,22 @@ export default function Home() {
         <div className="mx-auto max-w-6xl text-center">
           <p className="site-rise inline-flex items-center gap-2 rounded-full border border-(--line) bg-(--soft) px-4 py-1.5 text-sm">
             <Sparkles aria-hidden className="size-4 text-(--accent)" />
-            Built for mobile detailers and valeters
+            Built inside a working detailing business
           </p>
 
           <h1
             className="site-rise mx-auto mt-8 max-w-4xl text-5xl leading-[1.05] font-semibold tracking-tighter text-balance sm:text-7xl"
             style={{ "--delay": "80ms" } as React.CSSProperties}
           >
-            <span className="sr-only">Booking Infrastructure for detailers, valeters and car washes.</span>
-            <span aria-hidden>
-              Booking Infrastructure <br className="max-sm:hidden" />
-              for{" "}
-              <span className="text-(--accent)">
-                <RotatingWord words={AUDIENCES} />.
-              </span>
-            </span>
-        </h1>
+            Turn every enquiry into a <span className="text-(--accent)">booked, paid job.</span>
+          </h1>
 
           <p
             className="site-rise mx-auto mt-6 max-w-2xl text-lg text-pretty text-(--muted) sm:text-xl"
             style={{ "--delay": "160ms" } as React.CSSProperties}
           >
-            Accurately price qualified leads through your own booking page.
+            Instant quotes, real availability and deposits on your own booking page. For detailers and valeters, mobile or
+            unit-based.
           </p>
 
           <div className="site-rise" style={{ "--delay": "240ms" } as React.CSSProperties}>
@@ -125,13 +109,15 @@ export default function Home() {
 
       <CustomiseSection />
 
-      <Section id="pricing" title="One plan, everything included" link={["See pricing", "/pricing"]}>
+      <Section id="pricing" title="One plan, everything included">
         <div className="rounded-lg border border-(--line) p-8 text-center">
           <p className="text-5xl font-semibold tracking-tight">
             {PRICE.monthly}
             <span className="text-lg font-normal text-(--muted)"> / month</span>
           </p>
-          <p className="mt-3 text-(--muted)">{TERMS}</p>
+          <p className="mt-3 text-(--muted)">
+            {TERMS} {PRICE.vat}.
+          </p>
           <Ctas className="mt-8 justify-center" />
         </div>
       </Section>

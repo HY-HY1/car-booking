@@ -21,7 +21,7 @@ import { BookingFlow } from "./booking-flow";
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenant = await getRequestTenant();
-  return tenant ? pageMetadata(tenant, "/quote", { title: "Check prices and book" }) : { title: "Check prices and book" };
+  return tenant ? pageMetadata(tenant, "/quote", { title: "Book your appointment" }) : { title: "Book your appointment" };
 }
 
 export default async function QuotePage({ searchParams }: PageProps<"/sites/[tenant]/quote">) {

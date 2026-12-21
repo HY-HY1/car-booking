@@ -104,7 +104,7 @@ export function PhotoPicker({
   return (
     <div className="grid gap-3">
       <p className="text-sm text-neutral-500">
-        Optional, but it helps {tenantName} quote accurately: the outside from a front corner, the front and back
+        Optional, but it helps {tenantName} see what the job needs: the outside from a front corner, the front and back
         seats, and anything that needs extra attention. Up to {MAX_PHOTOS}.
       </p>
       {photos.length > 0 && (

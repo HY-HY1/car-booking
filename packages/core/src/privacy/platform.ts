@@ -1,3 +1,5 @@
+import { PHOTO_PRICING } from "../booking/photo-pricing";
+
 // Who is who, and who else touches the data. Shared by the privacy notice on
 // every booking page, ASCND's own policies and the data processing terms, so
 // they can't drift apart.
@@ -69,9 +71,14 @@ export const SUBPROCESSORS: Subprocessor[] = [
     does: "Postcode lookups for service area and travel time",
     data: "Postcodes only, with no name or contact details",
   },
-  {
-    name: "Anthropic",
-    does: "Checks photos of the car to work out its condition for the quote",
-    data: "The photos the customer adds while booking, with no name or contact details",
-  },
+  // Only while photos are sent to be checked.
+  ...(PHOTO_PRICING
+    ? [
+        {
+          name: "Anthropic",
+          does: "Checks photos of the car to work out its condition for the quote",
+          data: "The photos the customer adds while booking, with no name or contact details",
+        },
+      ]
+    : []),
 ];

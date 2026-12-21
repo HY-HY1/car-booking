@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { formatDuration, formatPence, SIZE_CLASSES, type SizeClass } from "@leadgen/core/booking/config";
+import { PHOTO_PRICING } from "@leadgen/core/booking/photo-pricing";
 import { Callout, DocTitle, Place, SimpleTable } from "@/components/docs/docs-kit";
 import { exampleAddOn, exampleQuote, exampleService, exampleSettings, exampleTiers } from "@/lib/docs-examples";
 import { docsUrl } from "@/lib/urls";
@@ -73,12 +74,21 @@ export default function Pricing() {
         Condition levels let you charge more for a car in a worse state. Each level has a name and description, a{" "}
         <strong>multiplier</strong> and optional <strong>extra time</strong>.
       </p>
-      <p>
-        Customers don&apos;t choose a level: nobody picks the option that costs more. Instead, the photos they add while
-        booking are checked by AI against your levels, and the price updates before they pay. Write each level as
-        &quot;Name: what it looks like&quot;, for example <em>Heavy: pet hair, stains, mud</em>, because the
-        description is what the photos are judged against.
-      </p>
+      {PHOTO_PRICING ? (
+        <p>
+          Customers don&apos;t choose a level: nobody picks the option that costs more. Instead, the photos they add
+          while booking are checked by AI against your levels, and the price updates before they pay. Write each level
+          as &quot;Name: what it looks like&quot;, for example <em>Heavy: pet hair, stains, mud</em>, because the
+          description is what the photos are judged against.
+        </p>
+      ) : (
+        <p>
+          Customers see the levels on each service&apos;s page but don&apos;t choose one: nobody picks the option that
+          costs more. Online bookings have no condition uplift and are marked for you to confirm the price when you see
+          the car. When you add a booking yourself, you pick the level. Write each one as &quot;Name: what it looks
+          like&quot;, for example <em>Heavy: pet hair, stains, mud</em>.
+        </p>
+      )}
       <ul>
         <li>
           The multiplier applies to the service and size price, not to extras. A multiplier of 1.25 adds a quarter.
@@ -88,15 +98,19 @@ export default function Pricing() {
           Mark a level <strong>needs inspection</strong> when you can&apos;t price it without seeing the car. It&apos;s
           booked at the normal price and flagged for you to confirm.
         </li>
-        <li>
-          <strong>No photos</strong>, or photos that don&apos;t show enough, means no condition uplift. The booking is
-          marked for you to check the car and confirm the price on the day.
-        </li>
+        {PHOTO_PRICING && (
+          <li>
+            <strong>No photos</strong>, or photos that don&apos;t show enough, means no condition uplift. The booking is
+            marked for you to check the car and confirm the price on the day.
+          </li>
+        )}
       </ul>
-      <p>
-        On each booking and lead you can see the level the photos gave, how sure the check was, and a short note on
-        what it saw.
-      </p>
+      {PHOTO_PRICING && (
+        <p>
+          On each booking and lead you can see the level the photos gave, how sure the check was, and a short note on
+          what it saw.
+        </p>
+      )}
 
       <h2>Call-out fee, minimum charge and deposit</h2>
       <SimpleTable
@@ -136,8 +150,17 @@ export default function Pricing() {
         </li>
       </ul>
       <p>
-        A customer books a {exampleService.name.toLowerCase()} for a large car whose photos show heavy condition, with{" "}
-        {exampleAddOn.name.toLowerCase()}, at their address. Their quote:
+        {PHOTO_PRICING ? (
+          <>
+            A customer books a {exampleService.name.toLowerCase()} for a large car whose photos show heavy condition,
+            with {exampleAddOn.name.toLowerCase()}, at their address. Their quote:
+          </>
+        ) : (
+          <>
+            You add a booking for a {exampleService.name.toLowerCase()} on a large car in heavy condition, with{" "}
+            {exampleAddOn.name.toLowerCase()}, at the customer&apos;s address. The quote:
+          </>
+        )}
       </p>
       <div className="mt-4 overflow-hidden rounded-lg border">
         <table className="w-full text-sm">
@@ -172,8 +195,8 @@ export default function Pricing() {
       </p>
       <Callout>
         <p>
-          This example is worked out by the same code your booking page uses, so it&apos;s always exactly what a
-          customer would see.
+          This example is worked out by the same code your {PHOTO_PRICING ? "booking page uses" : "bookings use"}, so
+          it&apos;s always exactly what {PHOTO_PRICING ? "a customer" : "you"} would see.
         </p>
       </Callout>
 

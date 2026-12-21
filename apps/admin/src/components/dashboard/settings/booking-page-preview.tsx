@@ -99,7 +99,7 @@ export function BookingPagePreview({
               className="inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium shadow-sm"
               style={{ background: button, color: onButton }}
             >
-              Check prices and book <ArrowRight className="size-3.5" />
+              Book now <ArrowRight className="size-3.5" />
             </span>
             {phone && (
               <span className="inline-flex h-10 items-center gap-1.5 rounded-full border border-current/30 px-4 text-sm font-medium">
@@ -144,7 +144,7 @@ export function BookingPagePreview({
                 className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full text-xs font-medium"
                 style={{ background: button, color: onButton }}
               >
-                Check prices and book <ArrowRight className="size-3.5" />
+                Book now <ArrowRight className="size-3.5" />
               </span>
             </div>
           )}

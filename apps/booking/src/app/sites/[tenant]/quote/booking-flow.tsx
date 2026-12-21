@@ -27,6 +27,7 @@ import {
   type HeardFrom,
 } from "@leadgen/core/booking/answers";
 import type { ConditionAssessment } from "@leadgen/core/booking/condition";
+import { PHOTO_PRICING } from "@leadgen/core/booking/photo-pricing";
 import type { Questions } from "@leadgen/core/settings/questions";
 import { SITE_NEED_LABELS, siteNeedsText, unmetSiteNeed, type SiteNeed, type SiteNeeds } from "@leadgen/core/booking/site-needs";
 import { getQuote, type PricingSettings, type Quote } from "@leadgen/core/booking/pricing";
@@ -304,11 +305,12 @@ function Flow({ draft, ...props }: Props & { draft: Draft | null }) {
   const uploading = photos.some((p) => p.status === "uploading");
   // The condition comes from a check of the photos (never asked), and only
   // counts for the photos it looked at: adding or removing one means a new check.
-  const pricesByCondition = pricing.condition_tiers.length > 0;
+  // With photo pricing off, photos are just for the business to look at.
+  const pricesByCondition = PHOTO_PRICING && pricing.condition_tiers.length > 0;
   const photoKey = [...photoIds].sort().join(",");
   const [assessment, setAssessment] = useState<(ConditionAssessment & { photoKey: string }) | null>(draft?.assessment ?? null);
   const [checking, setChecking] = useState(false);
-  const check = assessment?.photoKey === photoKey ? assessment : null;
+  const check = PHOTO_PRICING && assessment?.photoKey === photoKey ? assessment : null;
   const [pending, startTransition] = useTransition();
   const [promo, setPromo] = useState<Promo | null>(null);
   const [promoCode, setPromoCode] = useState("");
@@ -1236,7 +1238,13 @@ function Flow({ draft, ...props }: Props & { draft: Draft | null }) {
                     <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
                       {conditionTier
                         ? `From your photos, ${props.tenantName} will need to see the car before confirming the final price.`
-                        : `${props.tenantName} will confirm the final price when they see the car, as ${photoIds.length ? "the photos didn't show enough to price from" : "there are no photos to price from"}.`}
+                        : `${props.tenantName} will confirm the final price when they see the car, as ${
+                            !PHOTO_PRICING
+                              ? "it depends on the car's condition"
+                              : photoIds.length
+                                ? "the photos didn't show enough to price from"
+                                : "there are no photos to price from"
+                          }.`}
                     </p>
                   )}
                   {ask.notes && (

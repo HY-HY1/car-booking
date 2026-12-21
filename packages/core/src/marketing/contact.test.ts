@@ -60,6 +60,7 @@ describe("checkContact", () => {
 describe("isContactTopic", () => {
   it("knows the topics and nothing else", () => {
     expect(isContactTopic("website")).toBe(true);
+    expect(isContactTopic("setup")).toBe(true);
     expect(isContactTopic("toString")).toBe(false);
     expect(isContactTopic(undefined)).toBe(false);
   });
@@ -69,7 +70,7 @@ describe("contactEmail", () => {
   it("puts the topic and sender in the subject and the details in the body", () => {
     const email = contactEmail(
       { name: "Sam", email: "sam@example.com", business: "Shine Co", phone: null, topic: "website", message: "Hello there, a site please." },
-      "Kerbside",
+      "ASCND",
     );
     expect(email.subject).toBe("A website built for me: Sam (Shine Co)");
     expect(email.text).toContain("Email: sam@example.com");

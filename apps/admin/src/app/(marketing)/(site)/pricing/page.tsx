@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { ClosingCta, Ctas, PageHero, Section, Slot } from "@/components/landing/site-ui";
 import { PRICE } from "@/lib/brand";
+import { SHOW_PLACEHOLDERS } from "@/lib/proof";
 
 // Pricing. Bare bones while the site is rebuilt: each section is a title and
 // a marked slot for its content. The price itself comes from lib/brand.ts.
@@ -11,6 +13,8 @@ export const metadata: Metadata = {
 };
 
 export default function PricingPage() {
+  // Unfinished: only seen in development until the slots below are filled.
+  if (!SHOW_PLACEHOLDERS) redirect("/#pricing");
   return (
     <>
       <PageHero

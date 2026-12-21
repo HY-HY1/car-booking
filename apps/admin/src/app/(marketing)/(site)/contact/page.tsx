@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 
 const REASONS = [
   ["A live demo", "We'll show you round on a call, using services and prices like yours."],
+  ["Getting set up", "We'll go through the setup with you on a call: your services, prices, hours and booking page."],
   ["Help choosing", "Not sure it fits how you work? Tell us about your vans, your hours and what you use now."],
   ["A website", "We build websites for detailing businesses that plug straight into your bookings."],
 ] as const;

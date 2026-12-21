@@ -71,8 +71,8 @@ export const TESTIMONIALS: Testimonial[] = visible<Testimonial>([
 // only once other detailers' figures are counted in.
 export const STATS: Stat[] = visible<Stat>([
   { title: "Repeat customers", value: "40%", label: "of customers book again" },
-  { title: "Paid to detailers", value: "£12,000+", label: "paid straight to the detailer, no cut taken" },
-  { title: "Fewer cancellations", value: "~3%", label: "of customers cancel" },
+  { title: "Taken through the platform", value: "£12,000+", label: "by our own detailing business, no cut taken" },
+  { title: "Cancellation rate", value: "~3%", label: "of customers cancel" },
 ]);
 
 export const STATS_SOURCE = "Figures from our own detailing business, which runs its bookings on the platform.";

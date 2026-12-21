@@ -12,6 +12,7 @@ import {
   type AssessmentStatus,
   type ConditionAssessment,
 } from "./condition";
+import { PHOTO_PRICING } from "./photo-pricing";
 
 // assess_photos: rates a car's condition from the photos the customer
 // uploaded, against the business's condition levels, and stores the result.
@@ -67,6 +68,8 @@ export type AssessResult =
   | { ok: false; code: string; message: string };
 
 export async function assessCondition(tenantId: string, input: unknown): Promise<AssessResult> {
+  if (!PHOTO_PRICING) return { ok: false, code: "switched_off", message: "Photos can't be checked right now." };
+
   const parsed = photoIdsSchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: "invalid_input", message: "Those photos couldn't be checked." };
   const photoIds = [...new Set(parsed.data)].sort();

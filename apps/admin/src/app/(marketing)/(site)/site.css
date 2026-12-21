@@ -103,39 +103,6 @@
   animation: site-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) var(--delay, 0ms) both;
 }
 
-/* The headline's rotating word (components/landing/rotating-word.tsx): each
-   letter drops in from above, then falls away below, a beat apart. */
-@keyframes site-letter-in {
-  from {
-    opacity: 0;
-    transform: translateY(-0.55em);
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-}
-
-@keyframes site-letter-out {
-  to {
-    opacity: 0;
-    transform: translateY(0.45em);
-    filter: blur(6px);
-  }
-}
-
-.site-letter {
-  display: inline-block;
-  white-space: pre;
-  animation: site-letter-in 550ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 40ms) both;
-}
-
-.site-word-out .site-letter {
-  animation: site-letter-out 300ms cubic-bezier(0.5, 0, 0.75, 0) calc(var(--i) * 25ms) both;
-}
-
 /* FAQ answers slide open where the browser can animate to auto height, and
    just appear where it can't. */
 .site-faq {
@@ -158,9 +125,7 @@
   .site-faq::details-content {
     transition: none;
   }
-  .site-rise,
-  .site-letter,
-  .site-word-out .site-letter {
+  .site-rise {
     animation: none;
   }
   .site-cta,

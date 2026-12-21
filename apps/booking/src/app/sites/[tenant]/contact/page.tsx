@@ -12,7 +12,7 @@ import { EnquiryForm } from "./enquiry-form";
 
 export async function generateMetadata() {
   const tenant = await requireRequestTenant();
-  return pageMetadata(tenant, "/contact", { title: "Ask about a job", description: tenant.branding.extras.enquiries.intro });
+  return pageMetadata(tenant, "/contact", { title: "Send an enquiry", description: tenant.branding.extras.enquiries.intro });
 }
 
 // The enquiry page: for jobs the instant quote doesn't fit. Each enquiry
@@ -32,7 +32,7 @@ export default async function ContactPage() {
       <main className="flex flex-1 flex-col">
         <section className="bg-wash">
           <div className={cn(container, "grid gap-3 py-12 sm:py-16")}>
-            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Ask about a job</h1>
+            <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">Send an enquiry</h1>
             <p className="max-w-2xl text-lg text-pretty text-neutral-700">
               {enquiries.intro ??
                 `Something the instant quote doesn't cover, like a bigger job, several vehicles or a question first? Tell ${tenant.name} about it and they'll get back to you.`}
@@ -49,13 +49,13 @@ export default async function ContactPage() {
             {services.length > 0 && (
               <div className="grid gap-3 rounded-2xl border bg-surface p-5">
                 <p className="flex items-center gap-2 font-semibold text-neutral-900">
-                  <MessageSquareText className="size-4 text-neutral-400" aria-hidden /> Just want a price?
+                  <MessageSquareText className="size-4 text-neutral-400" aria-hidden /> After a usual service?
                 </p>
                 <p className="text-pretty text-neutral-600">
-                  For the usual services you can see your exact price and book a time straight away.
+                  You can see your exact price and book a time straight away, without waiting for a reply.
                 </p>
                 <Link href={quote} className="inline-flex w-fit items-center gap-1 font-medium text-neutral-900 underline-offset-4 hover:underline">
-                  Check prices and book <ArrowRight className="size-4" aria-hidden />
+                  Book now <ArrowRight className="size-4" aria-hidden />
                 </Link>
               </div>
             )}

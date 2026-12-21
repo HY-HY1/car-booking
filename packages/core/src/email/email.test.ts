@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { PRODUCT_NAME } from "../brand";
 import { defaultTemplate, notificationsOf, upgradeLegacyBody } from "../settings/notifications";
 import {
   cancelled,
@@ -162,7 +163,7 @@ describe("layout", () => {
 
   it("frames alerts to the business in the platform's name", () => {
     const { html } = renderEmail({ content, audience: "owner", brand, footer: ownerFooter("Shine Detailing", "https://app.example.com/shine/settings") });
-    expect(html).toContain(">Kerbside</td>");
+    expect(html).toContain(`>${PRODUCT_NAME}</td>`);
     expect(html).toContain(">Shine Detailing</td>");
     expect(html).not.toContain("Button not working?");
   });
@@ -357,7 +358,7 @@ describe("passwordReset", () => {
     const email = passwordReset(url);
     expect(email.button?.url).toBe(url);
     expect(email.after).toContain("ignore this email");
-    const { text, html } = renderEmail({ content: email, audience: "platform", brand: { name: "Kerbside" }, footer: [] });
+    const { text, html } = renderEmail({ content: email, audience: "platform", brand: { name: PRODUCT_NAME }, footer: [] });
     expect(text).toContain(url);
     expect(html).toContain("Button not working?");
   });

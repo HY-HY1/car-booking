@@ -136,7 +136,7 @@ export default async function ServicePage({ params }: PageProps<"/sites/[tenant]
     },
   };
 
-  const bookButton = (label = "Check prices and book") => (
+  const bookButton = (label = "Book now") => (
     <Link
       href={book}
       className="inline-flex h-12 items-center gap-2 rounded-full bg-accent px-6 font-medium text-accent-fg shadow-sm ring-1 ring-black/5 transition hover:opacity-90"
@@ -203,7 +203,7 @@ export default async function ServicePage({ params }: PageProps<"/sites/[tenant]
                     href={book}
                     className="mt-2 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 font-medium text-accent-fg shadow-sm ring-1 ring-black/5 transition hover:opacity-90"
                   >
-                    Check prices and book <ArrowRight className="size-4" aria-hidden />
+                    Book now <ArrowRight className="size-4" aria-hidden />
                   </Link>
                 </div>
               </div>
@@ -492,7 +492,7 @@ export default async function ServicePage({ params }: PageProps<"/sites/[tenant]
                     {" "}
                     Something different in mind?{" "}
                     <Link href={enquiryUrl} className="font-medium text-neutral-900 underline underline-offset-4">
-                      Ask about a job
+                      Send an enquiry
                     </Link>
                     .
                   </>

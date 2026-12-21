@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Mail, MapPin, Phone } from "lucide-react";
 import { formatPence, type Service } from "@leadgen/core/booking/config";
+import { PHOTO_PRICING } from "@leadgen/core/booking/photo-pricing";
 import { siteNeedsOf } from "@leadgen/core/booking/site-needs";
 import { formatPhone } from "@leadgen/core/customer-fields";
 import { aboutParagraphs } from "@leadgen/core/branding/about";
@@ -200,7 +201,7 @@ export default async function Home() {
                 {tenant.branding.tagline && <p className="max-w-xl text-lg text-pretty opacity-85 sm:text-xl">{tenant.branding.tagline}</p>}
               </div>
               <div className="flex flex-wrap gap-3">
-                {bookButton("Check prices and book")}
+                {bookButton("Book now")}
                 {callButton ??
                   (services.length > 0 && (
                     <a
@@ -265,14 +266,14 @@ export default async function Home() {
                   Services and prices
                 </h2>
                 <p className="text-pretty text-neutral-600">
-                  Prices start from the amount shown. Your exact price depends on your car&apos;s size and condition, and
-                  you&apos;ll see it before you book.
+                  Prices start from the amount shown. Your price depends on your car&apos;s size
+                  {PHOTO_PRICING ? " and condition" : " and any extras"}, and you&apos;ll see it before you book.
                   {enquiryUrl && (
                     <>
                       {" "}
                       Need something not listed?{" "}
                       <Link href={enquiryUrl} className="font-medium text-neutral-900 underline underline-offset-4">
-                        Ask about a job
+                        Send an enquiry
                       </Link>
                       .
                     </>
@@ -419,7 +420,7 @@ export default async function Home() {
               {policyLine && <p className="text-sm opacity-75">{policyLine}</p>}
             </div>
             <div className="flex flex-wrap gap-3">
-              {bookButton("Check prices and book")}
+              {bookButton("Book now")}
               {callButton}
             </div>
           </div>
@@ -496,7 +497,7 @@ function BookCard({
           href={quoteUrl}
           className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 font-medium whitespace-nowrap text-accent-fg shadow-sm ring-1 ring-black/5 transition hover:opacity-90"
         >
-          Check prices and book <ArrowRight className="size-4 shrink-0" aria-hidden />
+          Book now <ArrowRight className="size-4 shrink-0" aria-hidden />
         </Link>
         <p className="text-center text-xs text-pretty text-neutral-500">{terms ?? "Nothing to pay for a quote."}</p>
       </div>

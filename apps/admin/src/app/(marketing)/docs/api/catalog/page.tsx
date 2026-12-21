@@ -163,8 +163,7 @@ export default function CatalogReference() {
       />
       <Callout>
         <p>
-          The final price also depends on things only the booking form asks, such as the car&apos;s condition, extras
-          and a mobile call-out fee. Show catalogue prices as &quot;from&quot;, and link to <code>bookUrl</code> for an
+          The final price also depends on things only the booking form asks, such as extras and a mobile call-out fee. Show catalogue prices as &quot;from&quot;, and link to <code>bookUrl</code> for an
           exact quote.
         </p>
       </Callout>
