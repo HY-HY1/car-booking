@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { BODY_FONT_KEYS, FONT_KEYS, bodyFontSchema, fontGroups, headingFontSchema } from "../branding/fonts";
-import { assistantOf } from "./assistant";
 import { dnsRecords, hasSubdomain, customHostnameSchema } from "./domains";
 import {
   askingFormSchema,
-  assistantFormSchema,
   brandingFormSchema,
   depositFormSchema,
   generalFormSchema,
@@ -287,31 +285,6 @@ describe("notifications", () => {
     }
     const bad = parseNotificationsForm({ ...form(), review_url: "https://x.co", reminder_body: "On {when}" });
     expect(bad.success).toBe(false);
-  });
-});
-
-describe("assistant", () => {
-  it("defaults to off, quoting", () => {
-    expect(assistantOf({})).toMatchObject({ enabled: false, mode: "quote", max_quote_pence: null });
-  });
-
-  it("parses the form", () => {
-    const parsed = assistantFormSchema.parse({
-      enabled: "on",
-      mode: "book",
-      tone: "professional",
-      sign_off: "",
-      follow_up_enabled: "on",
-      first_after_hours: "2",
-      gap_days: "1",
-      max_attempts: "2",
-      handoff_over_price: "300",
-      handoff_keywords: "Complaint, lease return,complaint",
-      max_quote: "",
-    });
-    expect(parsed.handoff).toEqual({ over_price_pence: 30000, low_confidence: false, asks_for_human: true, keywords: ["complaint", "lease return"] });
-    expect(parsed.max_quote_pence).toBeNull();
-    expect(assistantOf(parsed)).toEqual(parsed);
   });
 });
 

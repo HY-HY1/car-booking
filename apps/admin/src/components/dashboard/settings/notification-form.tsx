@@ -58,15 +58,11 @@ export function NotificationsForm({
     <SaveForm action={action} readOnly={readOnly} sticky savedText="Saved.">
       {(errors) => (
         <SettingsStack>
-          <SettingsSection id="sending" title="How messages are sent" description="Email for now. Text messages and WhatsApp are on the way.">
+          <SettingsSection id="sending" title="How messages are sent" description="Messages to customers go by email, under the sender name you choose.">
             <div className="grid gap-5">
               <Switch name="channel_email" defaultChecked={settings.channels.email} description="Off stops every email to customers below.">
                 Email customers
               </Switch>
-              <div className="flex flex-wrap gap-2">
-                <Badge>Text message (SMS): coming soon</Badge>
-                <Badge>WhatsApp: coming soon</Badge>
-              </div>
               <div className="grid gap-4 border-t pt-5 @lg:grid-cols-2">
                 <Field label="Sender name" name="sender_name" error={errors.sender_name} hint={`What customers see the email is from. Blank uses ${business.name}.`}>
                   <Input name="sender_name" defaultValue={settings.sender_name ?? ""} placeholder={business.name} maxLength={60} />

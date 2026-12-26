@@ -3,11 +3,10 @@ import Image from "next/image";
 import Link from "next/link";
 import bookingFlow from "./booking-flow.webp";
 import dashboardBookings from "./dashboard-bookings.webp";
-import { BrowserFrame, Ctas, Section, Slot } from "./site-ui";
+import { BrowserFrame, Ctas, Section } from "./site-ui";
 
 // The home page's two "how it works" sections: what a customer goes through
-// on the booking page, then how the business gets set up on it. Some images
-// are still to come: each Slot marks where one goes.
+// on the booking page, then how the business gets set up on it.
 
 // An example address for the screenshots, not a real business's.
 const BOOKING_PAGE = "book.yourbusiness.co.uk";
@@ -63,14 +62,13 @@ export function CustomerFlow() {
 // The card screenshots are cut off at the bottom, so they fade out there.
 const SHOT_FADE = "mask-[linear-gradient(to_bottom,#000_80%,transparent)]";
 
-// `image` describes a picture still to come; `shot` is the real one, once
-// there is one, and replaces the placeholder. Cards with neither are text only.
+// `shot` is a screenshot pinned to the card's foot; cards without one are
+// text only.
 type SetupItem = {
   icon: LucideIcon;
   title: string;
   text: string;
   callout?: React.ReactNode;
-  image?: string;
   shot?: React.ReactNode;
 };
 
@@ -80,7 +78,6 @@ const SETUP: SetupItem[] = [
     title: "Hosted on your domain",
     text: "Your booking page lives on your own web address. We run the hosting, security and updates, so there's nothing for you to look after.",
     callout: <AddressBar sub="book" name="yourbusiness" tld="co.uk" />,
-    image: "Image: the booking page on the business's own web address",
     shot: (
       <BrowserFrame address={BOOKING_PAGE} secure className={`mt-auto ${SHOT_FADE}`}>
         <div className="relative aspect-9/4">
@@ -161,8 +158,11 @@ export function Implementation() {
       }
       center
     >
-      <ul className="grid gap-4 md:grid-cols-2">
-        {SETUP.map(({ icon: Icon, title, text, callout, image, shot }) => (
+      {/* grid-cols-1, not the default: the address in a screenshot's browser
+          bar is one unbreakable line, and an auto column grows to fit it,
+          pushing the page wider than a phone. */}
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {SETUP.map(({ icon: Icon, title, text, callout, shot }) => (
           <li key={title} className="flex flex-col rounded-xl border border-(--line) bg-(--soft) p-6 sm:p-8">
             <span className="flex size-10 items-center justify-center rounded-lg border border-(--line) bg-(--bg)">
               <Icon aria-hidden className="size-5 text-(--accent)" />
@@ -171,7 +171,7 @@ export function Implementation() {
             <p className="mt-2 mb-6 text-(--muted)">{text}</p>
             {callout}
             {/* Pinned to the card's foot, so images line up across a row. */}
-            {shot ?? (image && <Slot className="mt-auto aspect-16/10 bg-(--bg)">{image}</Slot>)}
+            {shot}
           </li>
         ))}
       </ul>

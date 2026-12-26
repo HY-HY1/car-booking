@@ -7,7 +7,7 @@ import { can, type Permission, type Role } from "@leadgen/core/team/access";
 import { cn } from "@/lib/utils";
 import { appPathOf, appUrl } from "@/lib/urls";
 
-type Item = { path: string; label: string; description: string; permission?: Permission; soon?: boolean };
+type Item = { path: string; label: string; description: string; permission?: Permission };
 
 const view: Permission = "settings.view";
 const GROUPS: { title: string; items: Item[] }[] = [
@@ -66,13 +66,6 @@ const GROUPS: { title: string; items: Item[] }[] = [
         label: "Integrations",
         description: "Connect Google Calendar, Google reviews, Facebook lead forms and your own systems.",
         permission: "settings.edit",
-      },
-      {
-        path: "/assistant",
-        label: "AI assistant",
-        description: "Replies to enquiries for you, using your prices, hours and rules. Coming soon.",
-        permission: view,
-        soon: true,
       },
     ],
   },
@@ -138,7 +131,6 @@ export function SettingsNav({ slug, role }: { slug: string; role: Role }) {
             )}
           >
             {item.label}
-            {item.soon && <span className="rounded-full bg-muted px-1.5 py-0.5 text-[0.7rem] font-normal">Soon</span>}
           </Link>
         );
       })}

@@ -7,7 +7,6 @@ import { DEFAULT_LOGO_SIZE, LOGO_SIZE_KEYS } from "../branding/logo-size";
 import { MAX_SEO_DESCRIPTION, MAX_SEO_TITLE, parseVerification } from "../branding/seo";
 import { DEFAULT_JOBS_LABEL, MAX_ENQUIRY_INTRO, MAX_JOBS_BEFORE, MAX_JOBS_LABEL, MAX_POLICY_LINE, type PageExtras } from "../branding/extras";
 import { AVAILABILITY_LENGTHS, parsePlaces, type HomeSettings } from "../branding/home";
-import { ASSISTANT_MODES, ASSISTANT_TONES, type AssistantMode, type AssistantSettings, type AssistantTone } from "./assistant";
 import { CUSTOMER_MESSAGES, type CustomerMessage, type NotificationSettings, unknownFields } from "./notifications";
 import { DEFAULT_POLICY, switchedOff, type CancellationPolicy, type LateFee } from "./policy";
 import { QUESTION_KEYS, type Questions } from "./questions";
@@ -481,61 +480,6 @@ export function parseNotificationsForm(input: Record<string, string>):
     },
   };
 }
-
-// ------------------------------------------------------------- AI assistant
-
-export const assistantFormSchema = z
-  .object({
-    enabled: checkbox,
-    mode: z.enum(Object.keys(ASSISTANT_MODES) as [AssistantMode, ...AssistantMode[]], "Pick what it handles."),
-    tone: z.enum(Object.keys(ASSISTANT_TONES) as [AssistantTone, ...AssistantTone[]], "Pick a tone."),
-    sign_off: text(60, "the sign-off"),
-    follow_up_enabled: checkbox,
-    first_after_hours: whole("The first follow-up", 1, 168),
-    gap_days: whole("The gap between follow-ups", 1, 14),
-    max_attempts: whole("Follow-ups", 1, 5),
-    handoff_over_price: pounds("a price"),
-    handoff_low_confidence: checkbox,
-    handoff_keywords: text(600, "the words"),
-    max_quote: pounds("a price"),
-  })
-  .transform((v, ctx): AssistantSettings => {
-    const keywords = [
-      ...new Set(
-        v.handoff_keywords
-          .split(/[,\n]/)
-          .map((w) => w.trim().toLowerCase())
-          .filter(Boolean),
-      ),
-    ];
-    if (keywords.length > 20) {
-      ctx.addIssue({ code: "custom", path: ["handoff_keywords"], message: "Up to 20 words or phrases." });
-      return z.NEVER;
-    }
-    if (keywords.some((w) => w.length > 40)) {
-      ctx.addIssue({ code: "custom", path: ["handoff_keywords"], message: "Keep each word or phrase under 40 characters." });
-      return z.NEVER;
-    }
-    return {
-      enabled: v.enabled,
-      mode: v.mode,
-      tone: v.tone,
-      sign_off: v.sign_off || undefined,
-      follow_up: {
-        enabled: v.follow_up_enabled,
-        first_after_hours: v.first_after_hours,
-        gap_days: v.gap_days,
-        max_attempts: v.max_attempts,
-      },
-      handoff: {
-        over_price_pence: v.handoff_over_price,
-        low_confidence: v.handoff_low_confidence,
-        asks_for_human: true,
-        keywords,
-      },
-      max_quote_pence: v.max_quote,
-    };
-  });
 
 // ------------------------------------------------------------------ Privacy
 

@@ -1,7 +1,6 @@
 /* The rebuilt marketing site: header, footer and home page. Dark, with one
-   green accent taken from the logo's stripes. Every colour the new pages use
-   is one of these tokens, so the brand changes here. Pages still on the old
-   look sit under (legacy)/ with landing.css. */
+   green accent taken from the logo's stripes. Every colour the pages use
+   is one of these tokens, so the brand changes here. */
 
 .site {
   --bg: #07090a;

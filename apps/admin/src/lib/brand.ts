@@ -1,7 +1,7 @@
 // The product's public name and price, as the marketing pages show them. The
 // company behind it (legal pages, invoices) is PLATFORM in
-// @leadgen/core/privacy/platform. Testimonials and figures are in lib/proof.ts,
-// demo videos in lib/demos.ts. No personal email on the public site: the
+// @leadgen/core/privacy/platform. Testimonials and figures are in lib/proof.ts.
+// No personal email on the public site: the
 // contact form sends to CONTACT_EMAIL (contact/actions.ts).
 
 import { PRODUCT_NAME } from "@leadgen/core/brand";

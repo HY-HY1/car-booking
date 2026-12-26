@@ -7,10 +7,7 @@ import { appUrl } from "@/lib/urls";
 import { NavLink } from "./nav-link";
 
 // Only what someone deciding whether to sign up needs. Contact, Docs and the
-// legal pages live in the footer. These go to the home page's sections while
-// their own pages are unfinished (they redirect here in production); point
-// them back at /features, /how-it-works and /pricing as each one is written,
-// and put About back in the footer.
+// legal pages live in the footer. These go to sections of the home page.
 export const NAV = [
   ["Features", "/#features"],
   ["How it works", "/#how"],

@@ -135,13 +135,3 @@ export function BrowserFrame({
   );
 }
 
-// A marked gap where an image or real content goes next.
-export function Slot({ className = "", children }: { className?: string; children: React.ReactNode }) {
-  return (
-    <div
-      className={`flex items-center justify-center rounded-xl border border-dashed border-(--line) bg-(--soft) p-4 text-center text-sm text-(--muted) ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
