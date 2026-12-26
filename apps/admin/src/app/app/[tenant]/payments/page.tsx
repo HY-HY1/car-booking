@@ -45,7 +45,9 @@ export default async function PaymentsPage({
 
   return (
     <>
-      <div className="overflow-x-auto rounded-xl border">
+      {/* relative: keeps the hidden Receipt heading inside the scroll box, so it
+          can't push the page wider than a phone. */}
+      <div className="relative overflow-x-auto rounded-xl border">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-muted-foreground">
             <tr>

@@ -75,7 +75,9 @@ export default async function PricingPage({ params }: PageProps<"/app/[tenant]/p
           <ServicesTable services={services} base={base} readOnly={readOnly} reorder={reorderServices.bind(null, slug)} />
         </section>
 
-        <section aria-labelledby="preview-heading">
+        {/* min-w-0: the price table scrolls inside its box instead of widening
+            the page on a phone. */}
+        <section aria-labelledby="preview-heading" className="min-w-0">
           <h2 id="preview-heading" className="mb-1 text-lg font-semibold tracking-tight">
             What customers are quoted
           </h2>

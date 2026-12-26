@@ -26,12 +26,15 @@ const ref = (img: Img | null) => (!img ? "" : img.kind === "saved" ? `saved:${im
 const src = (img: Img) => (img.kind === "saved" ? serviceImageUrl(img.path)! : img.preview);
 
 export function BeforeAfterForm({ pairs: saved, action, readOnly }: { pairs: BeforeAfterPair[]; action: Action; readOnly: boolean }) {
+  // Saved items get ids from their position, not random ones: the server and
+  // the browser must draw the same ids, or hydration fails. Items added later
+  // are only made in the browser, so they can be random.
   const [pairs, setPairs] = useState<Pair[]>(() =>
-    saved.map((p) => ({
-      id: crypto.randomUUID(),
+    saved.map((p, i) => ({
+      id: `saved-${i}`,
       caption: p.caption ?? "",
-      before: { id: crypto.randomUUID(), kind: "saved", path: p.before },
-      after: { id: crypto.randomUUID(), kind: "saved", path: p.after },
+      before: { id: `saved-${i}-before`, kind: "saved", path: p.before },
+      after: { id: `saved-${i}-after`, kind: "saved", path: p.after },
     })),
   );
   const [problem, setProblem] = useState<string>();

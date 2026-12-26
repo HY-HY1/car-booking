@@ -68,15 +68,18 @@ export function TestimonialsForm({
   readOnly: boolean;
 }) {
   const [show, setShow] = useState(settings.show);
+  // Saved items get ids from their position, not random ones: the server and
+  // the browser must draw the same ids, or hydration fails. Items added later
+  // are only made in the browser, so they can be random.
   const [rows, setRows] = useState<Row[]>(() =>
-    settings.testimonials.map((t) => ({
-      id: crypto.randomUUID(),
+    settings.testimonials.map((t, i) => ({
+      id: `saved-${i}`,
       name: t.name,
       text: t.text,
       source: t.source,
       genuine: true,
-      avatar: t.avatar_url ? { id: crypto.randomUUID(), kind: "saved", url: t.avatar_url } : null,
-      photos: t.photos.map((p) => ({ id: crypto.randomUUID(), kind: "saved", url: p.url, label: p.label ?? "" })),
+      avatar: t.avatar_url ? { id: `saved-${i}-avatar`, kind: "saved", url: t.avatar_url } : null,
+      photos: t.photos.map((p, j) => ({ id: `saved-${i}-photo-${j}`, kind: "saved", url: p.url, label: p.label ?? "" })),
     })),
   );
   const [problem, setProblem] = useState<{ row: string; text: string } | null>(null);

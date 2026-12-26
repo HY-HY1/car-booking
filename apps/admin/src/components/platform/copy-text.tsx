@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 export function CopyText({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div className="flex items-center gap-2">
+    // min-w-0: the value never wraps, so without it a grid column holding
+    // this grows to the whole value's width and pushes the page sideways.
+    <div className="flex min-w-0 items-center gap-2">
       <code className="min-w-0 flex-1 overflow-x-auto rounded-lg border bg-muted/40 px-2.5 py-1.5 text-sm whitespace-nowrap">
         {value}
       </code>

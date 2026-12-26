@@ -23,7 +23,10 @@ const EXAMPLES = [
 ];
 
 export function FaqForm({ faqs, action, readOnly }: { faqs: Faq[]; action: Action; readOnly: boolean }) {
-  const [rows, setRows] = useState<Row[]>(() => faqs.map((f) => ({ ...f, id: crypto.randomUUID() })));
+  // Saved items get ids from their position, not random ones: the server and
+  // the browser must draw the same ids, or hydration fails. Items added later
+  // are only made in the browser, so they can be random.
+  const [rows, setRows] = useState<Row[]>(() => faqs.map((f, i) => ({ ...f, id: `saved-${i}` })));
   const [dragging, setDragging] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const list = useRef<HTMLOListElement>(null);

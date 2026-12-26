@@ -213,7 +213,7 @@ export function RulesForm({ rules, action, readOnly }: { rules: PricingRules; ac
               )}
             </p>
             {tiers.length > 0 && (
-              <div className="overflow-x-auto rounded-lg border">
+              <div className="relative overflow-x-auto rounded-lg border">
                 <table className="w-full text-sm">
                   <thead className="bg-muted/50 text-left text-muted-foreground">
                     <tr>

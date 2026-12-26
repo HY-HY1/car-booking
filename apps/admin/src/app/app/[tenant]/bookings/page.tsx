@@ -28,7 +28,8 @@ export default async function BookingsPage({
   const sp = await searchParams;
   const view: View = sp.view === "past" || sp.view === "all" ? sp.view : "upcoming";
 
-  // Expired holds are abandoned checkouts, not bookings; they're left out.
+  // Expired holds are abandoned checkouts, not bookings; they're left out
+  // of every view.
   const supabase = await createClient();
   const now = new Date().toISOString();
   let query = supabase
@@ -39,7 +40,9 @@ export default async function BookingsPage({
     .eq("tenant_id", tenant.id)
     .neq("status", "expired")
     .limit(200);
-  if (view === "upcoming") query = query.gte("ends_at", now).order("starts_at");
+  // Upcoming is the work still to do, so cancelled jobs are left out there;
+  // Past and All still show them.
+  if (view === "upcoming") query = query.gte("ends_at", now).neq("status", "cancelled").order("starts_at");
   else if (view === "past") query = query.lt("ends_at", now).order("starts_at", { ascending: false });
   else query = query.order("starts_at", { ascending: false });
 

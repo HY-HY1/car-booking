@@ -65,11 +65,14 @@ export function VideosForm({
   createUpload: (file: { type: string; size: number }) => Promise<{ path: string; token: string } | { message: string }>;
   readOnly: boolean;
 }) {
+  // Saved items get ids from their position, not random ones: the server and
+  // the browser must draw the same ids, or hydration fails. Items added later
+  // are only made in the browser, so they can be random.
   const [rows, setRows] = useState<Row[]>(() =>
-    videos.map((v) =>
+    videos.map((v, i) =>
       v.kind === "upload"
-        ? { id: crypto.randomUUID(), caption: v.caption ?? "", kind: "upload", path: v.path, vertical: v.vertical }
-        : { id: crypto.randomUUID(), caption: v.caption ?? "", kind: "link", url: linkOf(v), video: v },
+        ? { id: `saved-${i}`, caption: v.caption ?? "", kind: "upload", path: v.path, vertical: v.vertical }
+        : { id: `saved-${i}`, caption: v.caption ?? "", kind: "link", url: linkOf(v), video: v },
     ),
   );
   const [link, setLink] = useState("");
