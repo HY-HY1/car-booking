@@ -248,7 +248,7 @@ export function VideosForm({
                   </Button>
                 </div>
               </div>
-              <label className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border bg-background px-4 text-sm font-medium transition hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-disabled:pointer-events-none has-disabled:opacity-60">
+              <label className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border bg-background px-4 text-sm font-medium transition hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring has-disabled:pointer-events-none has-disabled:opacity-60">
                 {uploading ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Upload className="size-4" aria-hidden />}
                 {uploading ? "Uploading…" : "Upload a video"}
                 <input

@@ -126,7 +126,7 @@ export function SettingsNav({ slug, role }: { slug: string; role: Role }) {
             href={appUrl(base + item.path)}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 lg:min-h-9",
+              "flex min-h-11 items-center justify-between gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring lg:min-h-9",
               active && "bg-muted text-foreground",
             )}
           >

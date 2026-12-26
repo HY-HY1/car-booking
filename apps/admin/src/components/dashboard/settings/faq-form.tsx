@@ -109,7 +109,7 @@ export function FaqForm({ faqs, action, readOnly }: { faqs: Faq[]; action: Actio
                         type="button"
                         aria-label={`Question ${i + 1} of ${rows.length}. Drag, or press the up and down arrow keys, to move it`}
                         className={cn(
-                          "-my-1 -ml-1 grid w-8 shrink-0 cursor-grab touch-none place-items-center rounded-md text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+                          "-my-1 -ml-1 grid w-8 shrink-0 cursor-grab touch-none place-items-center rounded-md text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none",
                           isDragged && "cursor-grabbing bg-muted text-foreground",
                         )}
                         onPointerDown={(e) => {

@@ -70,7 +70,7 @@ export default async function ActivityPage({ params, searchParams }: PageProps<"
     return null;
   };
   const chip =
-    "inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-11";
+    "inline-flex min-h-9 items-center rounded-full border px-3 text-sm font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring pointer-coarse:min-h-11";
 
   return (
     <div className="grid gap-5">

@@ -19,6 +19,7 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
   --color-nav-active: var(--nav-active);
+  --color-field-border: var(--field-border);
   --color-nav-active-foreground: var(--nav-active-foreground);
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
@@ -62,13 +63,20 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  /* 0.53, not 0.556: grey text stays 4.5:1 even on --muted (grey badges). */
+  --muted-foreground: oklch(0.53 0 0);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
+  /* Deep enough for red text on its own 10% tint (red buttons) to reach 4.5:1. */
+  --destructive: oklch(0.53 0.22 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  /* Outlines of fields and the off switch: 3:1 against the page, so a field
+     can be seen without its label (WCAG non-text contrast). --input stays
+     the fill. */
+  --field-border: oklch(0.65 0 0);
+  /* The focus outline when no brand colour sets it: 4.7:1 on white. */
+  --ring: oklch(0.556 0 0);
   /* Single-series data colour for the overview charts (blue, validated palette slot 1). */
   --viz-1: #2a78d6;
   --chart-1: oklch(0.87 0 0);
@@ -110,6 +118,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
+  --field-border: oklch(1 0 0 / 35%);
   --ring: oklch(0.556 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);

@@ -129,9 +129,11 @@ export function dashboardBrandCss(branding: Pick<Branding, "primary_color" | "ac
       "--sidebar-primary-foreground": bestTextOn(sidebarPrimary),
       "--viz-1": visibleOn(branding.accent_color, bg.page),
     };
-    // The selected menu item: the secondary colour if there is one, else the main one.
+    // The selected menu item: the secondary colour if there is one, else the
+    // main one. 3:1 against the sidebar, so the highlight can be seen whatever
+    // colour is picked (WCAG non-text contrast).
     const secondary = branding.secondary_color && HEX.test(branding.secondary_color) ? branding.secondary_color : null;
-    const navActive = secondary ? brandOn(secondary, bg.sidebar, 1.5) : sidebarPrimary;
+    const navActive = secondary ? brandOn(secondary, bg.sidebar, 3) : sidebarPrimary;
     vars["--nav-active"] = navActive;
     vars["--nav-active-foreground"] = bestTextOn(navActive);
     return Object.entries(vars)

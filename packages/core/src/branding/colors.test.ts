@@ -38,6 +38,14 @@ describe("dashboardBrandCss", () => {
     expect(dashboardBrandCss({ ...brand, secondary_color: "#0ea5e9" })).toContain("--nav-active: #0ea5e9;");
   });
 
+  it("keeps the selected menu item 3:1 from the sidebar, even in a dark secondary colour", () => {
+    const css = dashboardBrandCss({ ...brand, secondary_color: "#050052" });
+    const nav = (block: string) => block.match(/--nav-active: (#[0-9a-f]{6});/)![1];
+    const [light, dark] = css.split(".dark [data-brand]");
+    expect(contrast(nav(light), "#fafafa")).toBeGreaterThanOrEqual(3);
+    expect(contrast(nav(dark), "#171717")).toBeGreaterThanOrEqual(3);
+  });
+
   it("turns a near-black brand into a clear light button in dark mode, not a grey one", () => {
     const css = dashboardBrandCss({ ...brand, primary_color: "#18181b" });
     const dark = css.split(".dark [data-brand]")[1];

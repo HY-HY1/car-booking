@@ -134,7 +134,7 @@ export function IconField({
               onPointerUp={() => (drag.current = null)}
               onPointerCancel={() => (drag.current = null)}
               onKeyDown={onKeyDown}
-              className="relative cursor-grab touch-none overflow-hidden rounded-lg bg-[repeating-conic-gradient(#e5e5e5_0_25%,#fff_0_50%)] bg-[length:16px_16px] ring-1 ring-border outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing"
+              className="relative cursor-grab touch-none overflow-hidden rounded-lg bg-[repeating-conic-gradient(#e5e5e5_0_25%,#fff_0_50%)] bg-[length:16px_16px] ring-1 ring-border outline-none focus-visible:ring-3 focus-visible:ring-ring active:cursor-grabbing"
               style={{ width: VIEW, height: VIEW }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -185,7 +185,7 @@ export function IconField({
         <div className="grid content-start gap-3">
           <Previews src={shown} />
           {!disabled && (
-            <label className="inline-flex h-9 w-fit cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium transition hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
+            <label className="inline-flex h-9 w-fit cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium transition hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring">
               <ImagePlus className="size-4" aria-hidden />
               {source ? "Choose another picture" : current ? "Change icon" : "Upload your own"}
               <input

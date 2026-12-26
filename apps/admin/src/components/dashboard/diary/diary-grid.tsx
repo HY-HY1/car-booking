@@ -531,7 +531,7 @@ export function DiaryGrid({
                       if (justDragged.current) e.preventDefault();
                     }}
                     className={cn(
-                      "absolute z-10 overflow-hidden rounded-md border-l-4 px-1.5 py-0.5 text-xs leading-snug shadow-sm outline-none select-none [-webkit-touch-callout:none] hover:brightness-95 focus-visible:ring-3 focus-visible:ring-ring/50",
+                      "absolute z-10 overflow-hidden rounded-md border-l-4 px-1.5 py-0.5 text-xs leading-snug shadow-sm outline-none select-none [-webkit-touch-callout:none] hover:brightness-95 focus-visible:ring-3 focus-visible:ring-ring",
                       JOB_EDGE[job.status] ?? "border-border",
                       JOB_FILL[job.status] ?? "bg-muted",
                       job.status === "no_show" && "opacity-80",

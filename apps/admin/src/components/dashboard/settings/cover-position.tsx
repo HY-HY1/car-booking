@@ -112,7 +112,7 @@ export function CoverPositioner({
               onPointerCancel={end}
               onKeyDown={nudge}
               className={cn(
-                "group relative touch-none overflow-hidden rounded-lg border bg-muted outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50",
+                "group relative touch-none overflow-hidden rounded-lg border bg-muted outline-none select-none focus-visible:ring-3 focus-visible:ring-ring",
                 frame.aspect,
                 disabled ? "cursor-not-allowed" : "cursor-grab active:cursor-grabbing",
               )}

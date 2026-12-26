@@ -379,7 +379,7 @@ export function BrandingForm({
                   {LOGO_SIZE_KEYS.map((k) => (
                     <label
                       key={k}
-                      className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border text-sm font-medium has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-disabled:cursor-not-allowed has-disabled:opacity-60"
+                      className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border text-sm font-medium has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:ring-3 has-focus-visible:ring-ring has-disabled:cursor-not-allowed has-disabled:opacity-60"
                     >
                       <input
                         type="radio"
@@ -436,7 +436,7 @@ export function BrandingForm({
                     {Object.entries(BUTTON_POSITIONS).map(([k, l]) => (
                       <label
                         key={k}
-                        className="flex h-11 cursor-pointer items-center justify-center rounded-lg border text-sm font-medium has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-disabled:cursor-not-allowed has-disabled:opacity-60"
+                        className="flex h-11 cursor-pointer items-center justify-center rounded-lg border text-sm font-medium has-checked:border-primary has-checked:bg-primary/10 has-focus-visible:ring-3 has-focus-visible:ring-ring has-disabled:cursor-not-allowed has-disabled:opacity-60"
                       >
                         <input
                           type="radio"

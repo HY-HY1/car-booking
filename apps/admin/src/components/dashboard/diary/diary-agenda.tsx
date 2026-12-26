@@ -160,7 +160,7 @@ function JobCard({
         selected && "ring-2 ring-foreground",
       )}
     >
-      <Link href={href} scroll={false} className="relative flex gap-3 overflow-hidden rounded-r-xl p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+      <Link href={href} scroll={false} className="relative flex gap-3 overflow-hidden rounded-r-xl p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring">
         <LinkPending />
         <div className="w-11 shrink-0 text-sm tabular-nums">
           <p className="font-medium">{clock(job.start, timeZone)}</p>

@@ -310,7 +310,7 @@ export function TestimonialsForm({
                         </ul>
                       )}
                       {!readOnly && row.photos.length < MAX_TESTIMONIAL_PHOTOS && (
-                        <label className="inline-flex h-9 w-fit cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium transition hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
+                        <label className="inline-flex h-9 w-fit cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm font-medium transition hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring">
                           <ImagePlus className="size-4" aria-hidden />
                           Add photos
                           <input
@@ -427,7 +427,7 @@ function AvatarPicker({
     <div className="grid justify-items-center gap-1.5 @lg:pt-6">
       <label
         className={cn(
-          "group relative grid size-16 cursor-pointer place-items-center overflow-hidden rounded-full border bg-muted text-lg font-semibold text-muted-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+          "group relative grid size-16 cursor-pointer place-items-center overflow-hidden rounded-full border bg-muted text-lg font-semibold text-muted-foreground has-focus-visible:ring-3 has-focus-visible:ring-ring",
           disabled && "pointer-events-none",
         )}
         title={image ? "Change their picture" : "Add their picture (optional)"}

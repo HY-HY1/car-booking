@@ -18,7 +18,7 @@ function Switch({ className, labelClassName, description, children, ...props }: 
         type="checkbox"
         role="switch"
         data-slot="switch"
-        className="peer h-6 w-10 cursor-pointer appearance-none rounded-full bg-muted-foreground/35 transition-colors outline-none checked:bg-primary focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed"
+        className="peer h-6 w-10 cursor-pointer appearance-none rounded-full bg-field-border transition-colors outline-none checked:bg-primary focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed"
         {...props}
       />
       <span

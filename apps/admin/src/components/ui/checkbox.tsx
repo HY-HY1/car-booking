@@ -20,7 +20,7 @@ function Choice({
       type={type}
       data-slot={type}
       className={cn(
-        "size-4 shrink-0 accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50",
+        "size-4 shrink-0 accent-primary outline-none focus-visible:ring-3 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
         children != null && "mt-0.5",
         className
       )}

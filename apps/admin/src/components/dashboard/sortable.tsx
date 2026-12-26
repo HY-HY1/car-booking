@@ -159,7 +159,7 @@ export function DragHandle({ label, ...props }: { label: string } & React.Compon
       type="button"
       aria-label={`Move ${label}. Use the up and down arrow keys.`}
       title="Drag to reorder"
-      className="grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing md:size-8"
+      className="grid size-11 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring active:cursor-grabbing md:size-8"
       {...props}
     >
       <GripVertical className="size-4" />

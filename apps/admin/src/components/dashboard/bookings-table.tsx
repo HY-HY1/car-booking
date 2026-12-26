@@ -103,7 +103,7 @@ export function BookingsTable({ rows, slug, canOpenCustomers }: { rows: BookingT
                         aria-expanded={open}
                         aria-controls={detailsId}
                         aria-label={open ? "Hide details" : "Show details"}
-                        className="mt-0.5 rounded text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                        className="mt-0.5 rounded text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
                       >
                         <ChevronRight className={cn("size-4 transition-transform", open && "rotate-90")} />
                       </button>

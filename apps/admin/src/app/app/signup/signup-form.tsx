@@ -238,7 +238,7 @@ export function SignUpForm({ alreadySignedIn }: { alreadySignedIn: boolean }) {
                 onClick={() => setShowPassword((v) => !v)}
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 aria-pressed={showPassword}
-                className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-lg text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-lg text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring"
               >
                 {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
@@ -387,7 +387,7 @@ function Breadcrumb({ step, locked, onGo }: { step: number; locked: boolean; onG
                 <button
                   type="button"
                   onClick={() => onGo(i)}
-                  className="flex items-center gap-2 rounded-md outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring/50"
+                  className="flex items-center gap-2 rounded-md outline-none hover:opacity-80 focus-visible:ring-3 focus-visible:ring-ring"
                 >
                   {content}
                 </button>
@@ -430,7 +430,7 @@ function Choice({
         {options.map((o) => (
           <label
             key={o.value}
-            className="group relative flex cursor-pointer items-start justify-between gap-2 rounded-lg border p-3 text-sm transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-muted/60 has-checked:ring-1 has-checked:ring-primary has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+            className="group relative flex cursor-pointer items-start justify-between gap-2 rounded-lg border p-3 text-sm transition-colors hover:bg-muted/50 has-checked:border-primary has-checked:bg-muted/60 has-checked:ring-1 has-checked:ring-primary has-focus-visible:ring-3 has-focus-visible:ring-ring"
           >
             <input
               type="radio"

@@ -113,7 +113,7 @@ export function ServicesTable({
             {canMove && <DragHandle label={s.name} {...handle(s.id)} />}
             <Link
               href={`${base}/services/${s.id}`}
-              className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border bg-card p-3 transition-colors [contain:inline-size] hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+              className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border bg-card p-3 transition-colors [contain:inline-size] hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
             >
               <Thumb service={s} className="h-14 w-20" />
               <span className="min-w-0 flex-1">
@@ -172,7 +172,7 @@ export function ServicesTable({
                   <td>
                     <Link
                       href={href}
-                      className={cn(cell, "flex items-center gap-3 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none")}
+                      className={cn(cell, "flex items-center gap-3 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none")}
                     >
                       <Thumb service={s} className="h-10 w-16" />
                       <span className="min-w-0">

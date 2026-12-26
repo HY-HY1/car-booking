@@ -243,7 +243,7 @@ export function GalleryForm({ photos, action, readOnly }: { photos: GalleryPhoto
             <div className="grid gap-2">
               <label
                 className={cn(
-                  "inline-flex h-11 w-fit cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-medium transition hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                  "inline-flex h-11 w-fit cursor-pointer items-center gap-2 rounded-lg border px-4 text-sm font-medium transition hover:bg-muted has-focus-visible:ring-3 has-focus-visible:ring-ring",
                   (room === 0 || preparing) && "pointer-events-none opacity-50",
                 )}
               >

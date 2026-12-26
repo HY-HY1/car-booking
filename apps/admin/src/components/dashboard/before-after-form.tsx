@@ -189,7 +189,7 @@ function Slot({ label, image, disabled, onPick }: { label: string; image: Img | 
   return (
     <label
       className={cn(
-        "group relative grid aspect-4/3 cursor-pointer place-items-center overflow-hidden rounded-lg border bg-muted/50 text-sm text-muted-foreground transition hover:border-foreground/30 has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+        "group relative grid aspect-4/3 cursor-pointer place-items-center overflow-hidden rounded-lg border bg-muted/50 text-sm text-muted-foreground transition hover:border-foreground/30 has-focus-visible:ring-3 has-focus-visible:ring-ring",
         !image && "border-dashed",
         disabled && "pointer-events-none",
       )}
